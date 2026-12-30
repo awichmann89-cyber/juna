@@ -85,6 +85,7 @@ body {
   }
 }
 
+/* Setzt den Abstand komplett: nicht mit p-*, py-*, pt-* oder pb-* kombinieren, sonst gehen diese verloren */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }

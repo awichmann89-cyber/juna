@@ -13,7 +13,7 @@ const features = [
 
 export default function Home() {
   return (
-    <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-5xl flex-col px-4 py-8 sm:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6">
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
