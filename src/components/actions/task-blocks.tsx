@@ -10,7 +10,8 @@ import { useRouter } from "next/navigation";
 import { insertOrUpdateBlockForSlashMenu, type BlockNoteEditor } from "@blocknote/core";
 import { createReactBlockSpec } from "@blocknote/react";
 import { CalendarClock, ListChecks, Pencil, Plus, Trash2, X } from "lucide-react";
-import { deleteTask, toggleTask } from "@/app/(app)/aktionen/planning-actions";
+import { deleteTask } from "@/app/(app)/aktionen/planning-actions";
+import { TaskCheckbox } from "@/components/planning/task-checkbox";
 import { TaskForm } from "@/components/planning/task-form";
 import type { TaskItem } from "@/lib/planning-data";
 import { formatDueRelative } from "@/lib/planning";
@@ -54,27 +55,12 @@ function TaskLine({ task, today, onEdit, trailing }: { task: TaskItem; today: st
   const done = task.status === "erledigt";
   const overdue = !done && task.due != null && task.due < today;
   return (
-    <div className="flex w-full items-start gap-2.5 rounded-xl border border-border bg-surface px-3 py-2">
-      <form action={toggleTask} className="pt-0.5">
-        <input type="hidden" name="taskId" value={task.id} />
-        <input type="hidden" name="done" value={done ? "false" : "true"} />
-        <button
-          type="submit"
-          aria-label={done ? `„${task.title}“ wieder öffnen` : `„${task.title}“ erledigt`}
-          className={cn(
-            "grid size-5 shrink-0 place-items-center rounded-md border-2 transition-colors",
-            done ? "border-success bg-success text-white" : "border-border hover:border-primary",
-          )}
-        >
-          {done && (
-            <svg viewBox="0 0 16 16" className="size-3" aria-hidden>
-              <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-        </button>
-      </form>
+    <div className="group/task flex w-full items-start gap-2.5 rounded-xl border border-border bg-surface px-3 py-2">
+      <div className="pt-0.5">
+        <TaskCheckbox task={task} size="sm" />
+      </div>
       <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left" title="Aufgabe bearbeiten">
-        <span className={cn("block font-semibold", done && "text-muted line-through")}>{task.title}</span>
+        <span className="block font-semibold group-has-data-[done=true]/task:text-muted group-has-data-[done=true]/task:line-through">{task.title}</span>
         <span className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
           {done ? (
             <span className="text-muted">erledigt{task.doneByName ? ` von ${task.doneByName}` : ""}</span>

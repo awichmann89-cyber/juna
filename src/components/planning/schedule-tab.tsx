@@ -61,17 +61,17 @@ export function ScheduleTab({ action, planning, members }: { action: ActionDetai
                   <li key={s.id}>
                     <Card className={cn(att.understaffed && "border-warning")}>
                       <CardContent className="pt-4">
-                        <div className="flex items-start gap-3">
-                          <div className="w-24 shrink-0 text-sm font-bold tabular-nums">
+                        <div className="flex flex-col gap-1 sm:flex-row sm:gap-3">
+                          <div className="shrink-0 text-sm font-bold tabular-nums text-muted sm:w-24 sm:text-fg">
                             {tsTime(s.startsAt)}–{tsTime(s.endsAt)}
-                            {tsDate(s.endsAt) !== tsDate(s.startsAt) && <span className="block text-xs font-semibold text-muted">(+1 Tag)</span>}
+                            {tsDate(s.endsAt) !== tsDate(s.startsAt) && <span className="ml-1 text-xs font-semibold text-muted sm:ml-0 sm:block">(+1 Tag)</span>}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="font-bold">{s.title}</div>
                             {s.description && <p className="text-sm text-muted">{s.description}</p>}
                             <div className="mt-2 flex flex-col gap-1.5">
-                              <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-                                <Users className="size-3.5" aria-hidden />
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-muted">
+                                <Users className="size-3.5 shrink-0" aria-hidden />
                                 {att.present.length} dabei
                                 {s.minPeople != null && ` / mind. ${s.minPeople}`}
                                 {att.maybe.length > 0 && ` · ${att.maybe.length} vielleicht`}

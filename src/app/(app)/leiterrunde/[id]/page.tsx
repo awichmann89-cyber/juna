@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CalendarClock, ChevronLeft, ListOrdered, MapPin, NotebookPen, Pencil, Play, Trash2, UserCheck } from "lucide-react";
+import { CalendarClock, ChevronDown, ListOrdered, MapPin, NotebookPen, Pencil, Play, Plus, Trash2, UserCheck } from "lucide-react";
 import { deleteMeeting, setMeetingStatus } from "@/app/(app)/leiterrunde/actions";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
 import { AgendaAddForm } from "@/components/meetings/agenda-add-form";
@@ -10,10 +9,12 @@ import { AgendaList } from "@/components/meetings/agenda-list";
 import { Attendance } from "@/components/meetings/attendance";
 import { AutoRefresh } from "@/components/meetings/auto-refresh";
 import { MeetingForm } from "@/components/meetings/meeting-form";
+import { BackLink } from "@/components/ui/back-link";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { buttonClass, LinkButton } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Badge, EmptyState } from "@/components/ui/feedback";
 import { formatTime, parseIsoDate } from "@/lib/action-format";
 import { requireOrgUser } from "@/lib/auth";
@@ -57,11 +58,9 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
   return (
     <>
       {meeting.status === "laufend" && <AutoRefresh />}
-      <Link href="/leiterrunde" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
-        <ChevronLeft className="size-4" aria-hidden /> Leiterrunde
-      </Link>
+      <BackLink href="/leiterrunde">Leiterrunde</BackLink>
 
-      <header className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <header className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="mb-1 text-sm font-semibold text-muted">{meetingTypeLabels[meeting.type]}</div>
           <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-extrabold tracking-tight md:text-3xl">
@@ -70,16 +69,16 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
           </h1>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarClock className="size-4" aria-hidden /> {dateFmt.format(parseIsoDate(meeting.date))}
+              <CalendarClock className="size-4 shrink-0" aria-hidden /> {dateFmt.format(parseIsoDate(meeting.date))}
               {meeting.startTime && `, ${formatTime(meeting.startTime)} Uhr`}
             </span>
             {meeting.location && (
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4" aria-hidden /> {meeting.location}
+                <MapPin className="size-4 shrink-0" aria-hidden /> {meeting.location}
               </span>
             )}
             <span className="inline-flex items-center gap-1.5">
-              <NotebookPen className="size-4" aria-hidden /> Protokoll: {meeting.protocolOwnerName ?? "noch offen"}
+              <NotebookPen className="size-4 shrink-0" aria-hidden /> Protokoll: {meeting.protocolOwnerName ?? "noch offen"}
             </span>
           </div>
         </div>
@@ -87,9 +86,9 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
           {meeting.status === "geplant" && (
             <form action={setMeetingStatus}>
               <input type="hidden" name="meetingId" value={meeting.id} />
-              <button type="submit" name="status" value="laufend" className={buttonClass("primary", "sm")}>
+              <SubmitButton name="status" value="laufend" variant="primary" size="sm">
                 <Play className="size-4" aria-hidden /> Treffen starten
-              </button>
+              </SubmitButton>
             </form>
           )}
           {meeting.status === "laufend" && (
@@ -99,24 +98,24 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
               </LinkButton>
               <form action={setMeetingStatus}>
                 <input type="hidden" name="meetingId" value={meeting.id} />
-                <button type="submit" name="status" value="abgeschlossen" className={buttonClass("secondary", "sm")}>
+                <SubmitButton name="status" value="abgeschlossen" variant="secondary" size="sm">
                   Abschließen
-                </button>
+                </SubmitButton>
               </form>
             </>
           )}
           {closed && (
             <form action={setMeetingStatus}>
               <input type="hidden" name="meetingId" value={meeting.id} />
-              <button type="submit" name="status" value="laufend" className={buttonClass("secondary", "sm")}>
+              <SubmitButton name="status" value="laufend" variant="secondary" size="sm">
                 Wieder öffnen
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <CardHeader className="flex-row items-center justify-between gap-2">
@@ -136,9 +135,12 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
                 <AgendaList meetingId={meeting.id} items={agenda} editable={!closed} />
               )}
               {!closed && (
-                <details className="rounded-xl border border-border p-3" open={agenda.length === 0}>
-                  <summary className="cursor-pointer text-sm font-semibold text-primary">Punkt hinzufügen</summary>
-                  <div className="mt-3">
+                <details className="group/add rounded-xl border border-border" open={agenda.length === 0}>
+                  <summary className="flex cursor-pointer list-none items-center gap-2 p-3 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+                    <Plus className="size-4" aria-hidden /> Punkt hinzufügen
+                    <ChevronDown className="ml-auto size-4 text-muted transition-transform group-open/add:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="px-3 pb-3">
                     <AgendaAddForm
                       meetingId={meeting.id}
                       candidates={candidates
@@ -159,7 +161,7 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
             </CardHeader>
             <CardContent>
               <NotesEditorLoader
-                key={live ? meeting.id : `${meeting.id}:${meeting.notesVersion}`}
+                key={meeting.id}
                 meetingId={meeting.id}
                 live={live}
                 roomId={live ? roomIdFor(user.org.id, "treffen", meeting.id) : undefined}
@@ -176,7 +178,7 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
           </Card>
         </div>
 
-        <aside className="flex flex-col gap-6">
+        <aside className="flex min-w-0 flex-col gap-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -195,8 +197,9 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
           </Card>
 
           <details className="group rounded-2xl border border-border bg-surface">
-            <summary className="flex cursor-pointer items-center gap-2 p-4 font-bold">
+            <summary className="flex cursor-pointer list-none items-center gap-2 p-4 font-bold [&::-webkit-details-marker]:hidden">
               <Pencil className="size-4" aria-hidden /> Treffen bearbeiten
+              <ChevronDown className="ml-auto size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
             </summary>
             <div className="border-t border-border p-4">
               <MeetingForm
@@ -229,7 +232,7 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
 
 export default function MeetingDetailPage(props: PageProps<"/leiterrunde/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <MeetingDetail params={props.params} />
     </Suspense>
   );

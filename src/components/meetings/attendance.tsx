@@ -1,16 +1,10 @@
-import { Check, Clock3, X } from "lucide-react";
-import { markAllPresent, setAttendance } from "@/app/(app)/leiterrunde/actions";
+import { markAllPresent } from "@/app/(app)/leiterrunde/actions";
 import type { AttendanceStatus } from "@/db/schema";
 import { Avatar } from "@/components/ui/feedback";
 import { attendanceLabels } from "@/lib/meetings-data";
 import { cn } from "@/lib/utils";
-
-const icons = { anwesend: Check, entschuldigt: Clock3, fehlt: X } as const;
-const active: Record<AttendanceStatus, string> = {
-  anwesend: "border-success bg-success-soft text-success",
-  entschuldigt: "border-warning bg-warning-soft text-warning",
-  fehlt: "border-danger bg-danger-soft text-danger",
-};
+import { AttendanceButtons } from "./attendance-buttons";
+import { attendanceTone } from "./attendance-tone";
 
 export function Attendance({
   meetingId,
@@ -54,33 +48,9 @@ export function Attendance({
                 {m.id === currentUserId && <span className="font-normal text-muted"> (du)</span>}
               </span>
               {editable ? (
-                <form action={setAttendance} className="flex gap-1">
-                  <input type="hidden" name="meetingId" value={meetingId} />
-                  <input type="hidden" name="userId" value={m.id} />
-                  {(Object.keys(icons) as AttendanceStatus[]).map((s) => {
-                    const Icon = icons[s];
-                    const on = status === s;
-                    return (
-                      <button
-                        key={s}
-                        type="submit"
-                        name="status"
-                        value={on ? "" : s}
-                        aria-pressed={on}
-                        title={attendanceLabels[s]}
-                        aria-label={`${m.name}: ${attendanceLabels[s]}`}
-                        className={cn(
-                          "grid size-8 place-items-center rounded-lg border transition-colors",
-                          on ? active[s] : "border-border text-muted hover:bg-surface-2",
-                        )}
-                      >
-                        <Icon className="size-4" aria-hidden />
-                      </button>
-                    );
-                  })}
-                </form>
+                <AttendanceButtons meetingId={meetingId} member={m} status={status ?? null} labels={attendanceLabels} />
               ) : (
-                <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", status ? active[status] : "text-muted")}>
+                <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", status ? attendanceTone[status] : "text-muted")}>
                   {status ? attendanceLabels[status] : "–"}
                 </span>
               )}

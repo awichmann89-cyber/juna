@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
   CalendarClock,
-  ChevronLeft,
   ClipboardList,
   Clock,
   FolderOpen,
@@ -17,9 +16,12 @@ import {
 } from "lucide-react";
 import { SeriesDot, StatusBadge } from "@/components/actions/action-bits";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
+import { BackLink } from "@/components/ui/back-link";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { LinkButton } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { InstantNav } from "@/components/ui/instant-nav";
+import { pendingContentClass, tabItemClass, tabNavClass } from "@/components/ui/nav-classes";
 import { EmptyState } from "@/components/ui/feedback";
 import { formatActionDate, formatActionTime, todayIso } from "@/lib/action-format";
 import { getAction, seriesHistory, type ActionDetail } from "@/lib/actions-data";
@@ -42,7 +44,6 @@ import {
   planningCounts,
 } from "@/lib/planning-data";
 import { requireOrgUser, type OrgUser } from "@/lib/auth";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Aktion" };
 
@@ -166,7 +167,7 @@ async function ActionPage({
         <Card>
           <CardContent className="pt-4">
             <NotesEditorLoader
-              key={live ? action.id : `${action.id}:${action.notesVersion}`}
+              key={action.id}
               actionId={action.id}
               live={live}
               roomId={live ? roomIdFor(user.org.id, "aktion", action.id) : undefined}
@@ -218,14 +219,9 @@ async function ActionPage({
 
   return (
     <>
-      <Link
-        href={action.seriesId ? `/aktionen?reihe=${action.seriesId}` : "/aktionen"}
-        className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg"
-      >
-        <ChevronLeft className="size-4" aria-hidden /> Aktionen
-      </Link>
+      <BackLink href={action.seriesId ? `/aktionen?reihe=${action.seriesId}` : "/aktionen"}>Aktionen</BackLink>
 
-      <header className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <header className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           {action.seriesName && (
             <Link
@@ -240,16 +236,16 @@ async function ActionPage({
           </h1>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarClock className="size-4" aria-hidden /> {formatActionDate(action)}
+              <CalendarClock className="size-4 shrink-0" aria-hidden /> {formatActionDate(action)}
             </span>
             {action.date && (
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="size-4" aria-hidden /> {formatActionTime(action)}
+                <Clock className="size-4 shrink-0" aria-hidden /> {formatActionTime(action)}
               </span>
             )}
             {action.location && (
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4" aria-hidden /> {action.location}
+                <MapPin className="size-4 shrink-0" aria-hidden /> {action.location}
               </span>
             )}
           </div>
@@ -266,30 +262,29 @@ async function ActionPage({
         </div>
       </header>
 
-      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
-          <nav className="-mx-1 mb-4 flex gap-1 overflow-x-auto scrollbar-none border-b border-border px-1" aria-label="Bereiche der Aktion">
-            {tabs.map((t) => (
-              <Link
-                key={t.key}
-                href={t.key === "zeitplan" ? `/aktionen/${action.id}` : `/aktionen/${action.id}?tab=${t.key}`}
-                scroll={false}
-                aria-current={t.key === tab ? "page" : undefined}
-                className={cn(
-                  "-mb-px inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold",
-                  t.key === tab ? "border-primary text-primary" : "border-transparent text-muted hover:text-fg",
-                  "mobileOnly" in t && "2xl:hidden",
-                )}
-              >
-                <t.icon className="size-4" aria-hidden /> {t.label}
-                {badge[t.key] ? (
-                  <span className="rounded-full bg-surface-2 px-1.5 text-xs font-bold text-muted">{badge[t.key]}</span>
-                ) : null}
-              </Link>
-            ))}
-          </nav>
+          <InstantNav
+            label="Bereiche der Aktion"
+            active={tab}
+            className={tabNavClass}
+            itemClassName={tabItemClass}
+            items={tabs.map((t) => ({
+              key: t.key,
+              href: t.key === "zeitplan" ? `/aktionen/${action.id}` : `/aktionen/${action.id}?tab=${t.key}`,
+              className: "mobileOnly" in t ? "2xl:hidden" : undefined,
+              content: (
+                <>
+                  <t.icon className="size-4" aria-hidden /> {t.label}
+                  {badge[t.key] ? (
+                    <span className="rounded-full bg-surface-2 px-1.5 text-xs font-bold text-muted">{badge[t.key]}</span>
+                  ) : null}
+                </>
+              ),
+            }))}
+          />
 
-          {tabContent}
+          <div className={pendingContentClass}>{tabContent}</div>
         </div>
 
         <aside className="hidden 2xl:block">
@@ -305,7 +300,7 @@ async function ActionPage({
 
 export default function ActionDetailPage(props: PageProps<"/aktionen/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <ActionPage params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );

@@ -89,7 +89,7 @@ export default function TasksPage() {
   return (
     <>
       <PageHeader title="Meine Aufgaben" description="Alles, was dir zugewiesen ist – sortiert nach Deadline." />
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton header={false} variant="list" />}>
         <Tasks />
       </Suspense>
     </>

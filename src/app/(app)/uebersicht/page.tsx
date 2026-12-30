@@ -17,8 +17,11 @@ import { schema, withUser } from "@/db";
 export const metadata: Metadata = { title: "Übersicht" };
 
 function greeting() {
+  // formatToParts, weil format() auf Deutsch „09 Uhr“ liefert (→ NaN)
   const hour = Number(
-    new Intl.DateTimeFormat("de-DE", { hour: "numeric", hour12: false, timeZone: "Europe/Berlin" }).format(new Date()),
+    new Intl.DateTimeFormat("de-DE", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Berlin" })
+      .formatToParts(new Date())
+      .find((p) => p.type === "hour")?.value,
   );
   if (hour < 11) return "Guten Morgen";
   if (hour < 18) return "Hallo";
@@ -49,13 +52,13 @@ async function Dashboard() {
         <p className="mt-1 text-muted">Das steht bei „{user.org.name}“ an.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="md:row-span-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Card className="xl:row-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-base">
               <CalendarDays className="size-5 text-primary" aria-hidden /> Nächste Aktionen
             </CardTitle>
-            <LinkButton href="/aktionen/neu" variant="ghost" size="sm" aria-label="Neue Aktion">
+            <LinkButton href="/aktionen/neu" variant="ghost" size="sm" className="-my-1.5 -mr-2 w-9 px-0" aria-label="Neue Aktion">
               <Plus className="size-4" />
             </LinkButton>
           </CardHeader>
@@ -70,7 +73,7 @@ async function Dashboard() {
                 </Link>
               </p>
             )}
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 pt-3 text-sm">
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 pt-3 pb-1 text-sm">
               <Link href="/aktionen" className="font-semibold text-primary hover:underline">
                 Alle Aktionen
               </Link>
@@ -88,9 +91,9 @@ async function Dashboard() {
               <ListChecks className="size-5 text-primary" aria-hidden /> Meine Aufgaben
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-1 pb-2">
+          <CardContent className="px-2 pb-2">
             {tasks.length === 0 ? (
-              <p className="px-4 pb-3 text-sm text-muted">Dir sind keine offenen Aufgaben zugewiesen.</p>
+              <p className="px-3 pb-3 text-sm text-muted">Dir sind keine offenen Aufgaben zugewiesen.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {tasks.slice(0, 4).map((t) => (
@@ -99,7 +102,7 @@ async function Dashboard() {
               </ul>
             )}
             {tasks.length > 0 && (
-              <div className="border-t border-border px-4 pt-3 text-sm">
+              <div className="border-t border-border px-3 pt-3 pb-1 text-sm">
                 <Link href="/aufgaben" className="font-semibold text-primary hover:underline">
                   {tasks.length > 4 ? `Alle ${tasks.length} Aufgaben` : "Zur Aufgabenliste"}
                 </Link>

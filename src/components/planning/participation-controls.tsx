@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
-import { Check, CircleHelp, Clock, LoaderCircle, X } from "lucide-react";
+import { useActionState, useOptimistic, useState } from "react";
+import { Check, CircleHelp, Clock, X } from "lucide-react";
 import {
   setParticipation,
   setPlanners,
@@ -23,9 +22,8 @@ const options: { value: ParticipationStatus; label: string; icon: typeof Check; 
 ];
 
 function StatusButtons({ current, size }: { current: ParticipationStatus | null; size: "sm" | "md" }) {
-  const { pending } = useFormStatus();
   return (
-    <div className={cn("inline-flex rounded-xl bg-surface-2 p-1", pending && "opacity-60")} role="group" aria-label="Teilnahme">
+    <div className="inline-flex shrink-0 rounded-xl bg-surface-2 p-1" role="group" aria-label="Teilnahme">
       {options.map((o) => {
         const active = current === o.value;
         return (
@@ -35,21 +33,19 @@ function StatusButtons({ current, size }: { current: ParticipationStatus | null;
             name="status"
             // Erneutes Tippen auf den aktiven Status setzt zurück auf „offen“
             value={active ? "" : o.value}
-            disabled={pending}
             aria-pressed={active}
             title={active ? `${o.label} – erneut tippen zum Zurücksetzen` : o.label}
             className={cn(
-              "inline-flex items-center gap-1 rounded-lg font-semibold transition-colors",
-              size === "sm" ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm",
+              "inline-flex items-center justify-center gap-1 rounded-lg font-semibold transition-colors",
+              size === "sm" ? "size-9 text-xs sm:h-auto sm:w-auto sm:px-2 sm:py-1" : "px-3 py-1.5 text-sm",
               active ? o.active : "text-muted hover:bg-surface hover:text-fg",
             )}
           >
-            <o.icon className={size === "sm" ? "size-3.5" : "size-4"} aria-hidden />
+            <o.icon className={size === "sm" ? "size-4 sm:size-3.5" : "size-4"} aria-hidden />
             <span className={size === "sm" ? "sr-only sm:not-sr-only" : undefined}>{o.label}</span>
           </button>
         );
       })}
-      {pending && <LoaderCircle className="ml-1 size-4 animate-spin self-center text-muted" aria-hidden />}
     </div>
   );
 }
@@ -65,11 +61,18 @@ export function ParticipationButtons({
   current: ParticipationStatus | null;
   size?: "sm" | "md";
 }) {
+  // Auswahl springt sofort um, der Server zieht nach
+  const [shown, setShown] = useOptimistic(current);
   return (
-    <form action={setParticipation}>
+    <form
+      action={async (fd) => {
+        setShown((String(fd.get("status") ?? "") || null) as ParticipationStatus | null);
+        await setParticipation(fd);
+      }}
+    >
       <input type="hidden" name="actionId" value={actionId} />
       <input type="hidden" name="userId" value={userId} />
-      <StatusButtons current={current} size={size} />
+      <StatusButtons current={shown} size={size} />
     </form>
   );
 }
@@ -149,9 +152,14 @@ export function SlotOverrideButtons({
   derived: boolean;
   override: boolean | undefined;
 }) {
-  const effective = override ?? derived;
+  const [effective, setEffective] = useOptimistic(override ?? derived);
   return (
-    <form action={setSlotOverride} className="inline-flex items-center gap-1">
+    <form
+      action={async (fd) => {
+        setEffective(!effective);
+        await setSlotOverride(fd);
+      }}
+      className="inline-flex items-center gap-1">
       <input type="hidden" name="actionId" value={actionId} />
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="slotId" value={slotId} />
@@ -161,7 +169,7 @@ export function SlotOverrideButtons({
         // Klick schaltet um; landet man wieder bei der Ableitung, wird der Override entfernt
         value={!effective === derived ? "" : String(!effective)}
         className={cn(
-          "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+          "tap-area rounded-full px-2.5 py-0.5 text-xs font-semibold",
           effective ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted line-through",
         )}
         title={override === undefined ? "automatisch aus dem Anwesenheitsfenster" : "manuell festgelegt – klicken zum Umschalten"}
@@ -182,8 +190,13 @@ export function PlannersForm({
   members: { id: string; name: string }[];
   selected: string[];
 }) {
-  const [state, action] = useActionState<PlanFormState, FormData>(setPlanners, {});
   const [open, setOpen] = useState(selected.length === 0);
+  // Erst nach dem Speichern zuklappen, damit nicht kurz die alte Auswahl erscheint
+  const [state, action] = useActionState<PlanFormState, FormData>(async (prev, fd) => {
+    const res = await setPlanners(prev, fd);
+    if (res.ok) setOpen(false);
+    return res;
+  }, {});
   const names = members.filter((m) => selected.includes(m.id)).map((m) => m.name);
   if (!open) {
     return (
@@ -202,10 +215,7 @@ export function PlannersForm({
   }
   return (
     <form
-      action={async (fd) => {
-        await action(fd);
-        setOpen(false);
-      }}
+      action={action}
       className="flex flex-col gap-3"
     >
       <input type="hidden" name="actionId" value={actionId} />

@@ -7,6 +7,7 @@ import { LoaderCircle, Upload } from "lucide-react";
 import { registerUploadedFile, uploadFileServer, type FileFormState } from "@/app/(app)/aktionen/file-actions";
 import { Alert } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 import { ACCEPT_ATTR, MAX_FILE_BYTES, safeFilename } from "@/lib/files";
 
 type Mode = "client" | "server" | "none";
@@ -16,6 +17,9 @@ export function FileUpload({ mode, orgId, actionId, groups }: { mode: Mode; orgI
   const [serverState, serverAction] = useActionState<FileFormState, FormData>(uploadFileServer, {});
   const [clientState, setClientState] = useState<FileFormState & { busy?: string }>({});
   const inputRef = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const showSelection = () => setSelected(Array.from(inputRef.current?.files ?? []).map((f) => f.name));
 
   if (mode === "none") {
     return (
@@ -69,18 +73,42 @@ export function FileUpload({ mode, orgId, actionId, groups }: { mode: Mode; orgI
             }
           : undefined
       }
+      onReset={() => setSelected([])}
       className="flex flex-col gap-3"
     >
       {state.ok && <Alert tone="success">{state.ok}</Alert>}
       {state.error && <Alert tone="error">{state.error}</Alert>}
       <input type="hidden" name="actionId" value={actionId} />
-      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border px-4 py-6 text-center text-sm text-muted hover:border-primary hover:text-fg">
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!inputRef.current || e.dataTransfer.files.length === 0) return;
+          inputRef.current.files = e.dataTransfer.files;
+          showSelection();
+        }}
+        className={cn(
+          "relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border px-4 py-6 text-center text-sm text-muted transition-colors hover:border-primary hover:text-fg has-focus-visible:border-ring has-focus-visible:ring-2 has-focus-visible:ring-ring/30",
+          dragging && "border-primary bg-primary-soft/40 text-fg",
+        )}
+      >
         <Upload className="size-6" aria-hidden />
         <span>
-          <b className="text-fg">Dateien auswählen</b> – PDF, Bilder, Office, bis 50 MB
+          <b className="text-fg">Dateien auswählen</b>
+          <span className="hidden md:inline"> oder hierher ziehen</span> – PDF, Bilder, Office, bis 50 MB
           {mode === "server" && " (lokal: bis 5 MB)"}
         </span>
-        <input ref={inputRef} name="file" type="file" multiple accept={ACCEPT_ATTR} className="text-xs" required />
+        {selected.length > 0 && (
+          <span className="max-w-full font-semibold break-words text-fg" aria-live="polite">
+            {selected.join(", ")}
+          </span>
+        )}
+        <input ref={inputRef} name="file" type="file" multiple accept={ACCEPT_ATTR} onChange={showSelection} className="sr-only" required />
       </label>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm font-semibold">

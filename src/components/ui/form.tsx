@@ -13,7 +13,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(control, "h-11 appearance-none pr-8", className)} {...props} />;
+  return <select className={cn(control, "select-chevron h-11 appearance-none truncate pr-9", className)} {...props} />;
 }
 
 export function Label({ className, ...props }: ComponentProps<"label">) {

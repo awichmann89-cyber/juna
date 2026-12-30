@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { CalendarClock, Pencil, Trash2 } from "lucide-react";
-import { deleteTask, toggleTask } from "@/app/(app)/aktionen/planning-actions";
+import { deleteTask } from "@/app/(app)/aktionen/planning-actions";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { formatActionDate } from "@/lib/action-format";
 import type { MyTask, TaskItem } from "@/lib/planning-data";
 import { formatDueRelative } from "@/lib/planning";
 import { cn } from "@/lib/utils";
+import { TaskCheckbox } from "./task-checkbox";
 import { TaskForm } from "./task-form";
 
 const dueFmt = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -15,35 +16,13 @@ export function DueLabel({ task, today }: { task: Pick<TaskItem, "due" | "dueDay
   const overdue = task.status === "offen" && task.due < today;
   return (
     <span className={cn("inline-flex items-center gap-1", overdue ? "font-bold text-danger" : "text-muted")}>
-      <CalendarClock className="size-3.5" aria-hidden />
-      {dueFmt.format(new Date(`${task.due}T00:00:00Z`))}
-      {task.status === "offen" && ` (${formatDueRelative(task.due, today)})`}
-      {task.dueDaysBefore != null && <span className="text-muted"> · {task.dueDaysBefore} T. vorher</span>}
+      <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+      <span>
+        {dueFmt.format(new Date(`${task.due}T00:00:00Z`))}
+        {task.status === "offen" && ` (${formatDueRelative(task.due, today)})`}
+        {task.dueDaysBefore != null && <span className="text-muted"> · {task.dueDaysBefore} T. vorher</span>}
+      </span>
     </span>
-  );
-}
-
-export function TaskCheckbox({ task }: { task: Pick<TaskItem, "id" | "status" | "title"> }) {
-  const done = task.status === "erledigt";
-  return (
-    <form action={toggleTask}>
-      <input type="hidden" name="taskId" value={task.id} />
-      <input type="hidden" name="done" value={done ? "false" : "true"} />
-      <button
-        type="submit"
-        aria-label={done ? `„${task.title}“ wieder öffnen` : `„${task.title}“ erledigt`}
-        className={cn(
-          "grid size-6 shrink-0 place-items-center rounded-lg border-2 transition-colors",
-          done ? "border-success bg-success text-white" : "border-border hover:border-primary",
-        )}
-      >
-        {done && (
-          <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-            <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </button>
-    </form>
   );
 }
 
@@ -60,10 +39,10 @@ export function TaskRow({
 }) {
   const done = task.status === "erledigt";
   return (
-    <li className="flex gap-3 px-3 py-3">
+    <li className="group/task flex gap-3 px-3 py-3">
       <TaskCheckbox task={task} />
       <div className="min-w-0 flex-1">
-        <div className={cn("font-semibold", done && "text-muted line-through")}>{task.title}</div>
+        <div className="font-semibold group-has-data-[done=true]/task:text-muted group-has-data-[done=true]/task:line-through">{task.title}</div>
         {task.description && <p className="whitespace-pre-line text-sm text-muted">{task.description}</p>}
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
           {done ? (

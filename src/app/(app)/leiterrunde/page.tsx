@@ -73,7 +73,7 @@ async function Meetings() {
   const activeMembers = members.filter((m) => m.status === "active");
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex min-w-0 flex-col gap-6">
         {meetings.length === 0 ? (
           <EmptyState icon={<Users className="size-6" />} title="Noch keine Treffen">
@@ -105,7 +105,7 @@ export default function MeetingsPage() {
   return (
     <>
       <PageHeader title="Leiterrunde" description="Treffen vorbereiten, Aktionen durchgehen, Anwesenheit und Protokoll." />
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton header={false} variant="list" />}>
         <Meetings />
       </Suspense>
     </>

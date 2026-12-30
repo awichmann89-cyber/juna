@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Archive, ArchiveRestore, ChevronLeft, Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { SeriesDot } from "@/components/actions/action-bits";
 import { SeriesForm } from "@/components/actions/series-form";
+import { BackLink } from "@/components/ui/back-link";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -101,14 +102,12 @@ async function SeriesList() {
 export default function SeriesPage() {
   return (
     <>
-      <Link href="/aktionen" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
-        <ChevronLeft className="size-4" aria-hidden /> Aktionen
-      </Link>
+      <BackLink href="/aktionen">Aktionen</BackLink>
       <PageHeader
         title="Aktionsreihen"
         description="Wiederkehrende Aktionen – jährlich oder mehrmals im Jahr. Jede Durchführung zeigt die Historie der Reihe."
       />
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton header={false} variant="list" />}>
         <SeriesList />
       </Suspense>
     </>

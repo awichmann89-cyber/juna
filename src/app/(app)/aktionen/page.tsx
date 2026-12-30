@@ -7,11 +7,11 @@ import { MonthCalendar } from "@/components/actions/month-calendar";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { LinkButton, buttonClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/feedback";
+import { InstantNav } from "@/components/ui/instant-nav";
 import { Segmented } from "@/components/ui/segmented";
 import { formatMonthYear, monthGrid, shiftMonth, todayIso } from "@/lib/action-format";
 import { listActions, listActionsInRange, seriesOptions, type ActionView } from "@/lib/actions-data";
 import { requireOrgUser } from "@/lib/auth";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Aktionen" };
 
@@ -67,7 +67,9 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/aktionen">[
         </div>
         <div className="md:hidden">
           {inMonth.length ? (
-            <ActionList actions={inMonth} today={today} groupByMonth={false} />
+            <div className="-mx-3">
+              <ActionList actions={inMonth} today={today} groupByMonth={false} />
+            </div>
           ) : (
             <EmptyState icon={<CalendarDays className="size-6" />} title="Keine Aktionen in diesem Monat" />
           )}
@@ -77,7 +79,9 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/aktionen">[
   } else {
     const actions = await listActions(user, { view, today, seriesId: reihe });
     content = actions.length ? (
-      <ActionList actions={actions} today={today} groupByMonth={view !== "ideen"} />
+      <div className="-mx-3">
+        <ActionList actions={actions} today={today} groupByMonth={view !== "ideen"} />
+      </div>
     ) : view === "ideen" ? (
       <EmptyState icon={<Lightbulb className="size-6" />} title="Keine Ideen gesammelt">
         Aktionen ohne Termin landen hier – praktisch für die Jahresplanung.
@@ -95,41 +99,39 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/aktionen">[
 
   return (
     <>
-      <div className="mb-5 flex flex-col gap-3">
+      <div className="peer mb-5 flex flex-col gap-3">
         <Segmented
           active={view}
           items={views.map((v) => ({ key: v.key, label: v.label, href: href({ ...base, ansicht: v.key === "kommend" ? undefined : v.key, monat: undefined }) }))}
         />
         {series.filter((s) => !s.archived || s.id === reihe).length > 0 && (
-          <div className="-mx-1 flex gap-2 overflow-x-auto scrollbar-none px-1 pb-1" aria-label="Nach Reihe filtern">
-            <Link
-              href={href({ ...base, reihe: undefined })}
-              className={cn(
-                "whitespace-nowrap rounded-full border px-3 py-1 text-sm font-semibold",
-                !reihe ? "border-primary bg-primary-soft text-primary" : "border-border text-muted hover:text-fg",
-              )}
-            >
-              Alle Reihen
-            </Link>
-            {series
-              .filter((s) => !s.archived || s.id === reihe)
-              .map((s) => (
-                <Link
-                  key={s.id}
-                  href={href({ ...base, reihe: s.id === reihe ? undefined : s.id })}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-semibold",
-                    s.id === reihe ? "border-primary bg-primary-soft text-primary" : "border-border text-muted hover:text-fg",
-                  )}
-                >
-                  <SeriesDot color={s.color} />
-                  {s.name}
-                </Link>
-              ))}
-          </div>
+          <InstantNav
+            label="Nach Reihe filtern"
+            current="true"
+            active={reihe ?? "alle"}
+            className="-mx-4 flex gap-2 overflow-x-auto scrollbar-none px-4 md:mx-0 md:flex-wrap md:px-0"
+            itemClassName="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg aria-[current]:border-primary aria-[current]:bg-primary-soft aria-[current]:text-primary"
+            items={[
+              { key: "alle", href: href({ ...base, reihe: undefined }), content: "Alle Reihen" },
+              ...series
+                .filter((s) => !s.archived || s.id === reihe)
+                .map((s) => ({
+                  key: s.id,
+                  // Erneuter Klick auf die aktive Reihe hebt den Filter auf
+                  selects: s.id === reihe ? "alle" : undefined,
+                  href: href({ ...base, reihe: s.id === reihe ? undefined : s.id }),
+                  content: (
+                    <>
+                      <SeriesDot color={s.color} />
+                      {s.name}
+                    </>
+                  ),
+                })),
+            ]}
+          />
         )}
       </div>
-      {content}
+      <div className="transition-opacity duration-150 peer-has-data-pending:opacity-50">{content}</div>
     </>
   );
 }
@@ -151,7 +153,7 @@ export default function ActionsPage(props: PageProps<"/aktionen">) {
           </>
         }
       />
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton header={false} variant="list" />}>
         <Actions searchParams={props.searchParams} />
       </Suspense>
     </>

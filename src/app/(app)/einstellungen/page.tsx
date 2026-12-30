@@ -130,7 +130,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Einstellungen" />
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton header={false} />}>
         <Settings />
       </Suspense>
     </>

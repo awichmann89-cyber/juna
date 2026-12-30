@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, Badge, PageHeader } from "@/components/ui/feedback";
+import { BackLink } from "@/components/ui/back-link";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { requireOrgAdmin } from "@/lib/auth";
 import { eq } from "drizzle-orm";
@@ -76,11 +75,9 @@ async function Members() {
 export default function MembersPage() {
   return (
     <>
-      <Link href="/einstellungen" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
-        <ChevronLeft className="size-4" aria-hidden /> Einstellungen
-      </Link>
+      <BackLink href="/einstellungen">Einstellungen</BackLink>
       <PageHeader title="Mitglieder" description="Neue Mitglieder bekommen eine E-Mail und legen ihr Passwort selbst fest." />
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton header={false} variant="list" />}>
         <Members />
       </Suspense>
     </>

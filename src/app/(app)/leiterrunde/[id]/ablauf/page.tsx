@@ -19,12 +19,16 @@ import { SeriesDot, StatusBadge } from "@/components/actions/action-bits";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
 import { agendaItemDate, agendaItemLabel } from "@/components/meetings/agenda-list";
 import { AutoRefresh } from "@/components/meetings/auto-refresh";
+import { BackLink } from "@/components/ui/back-link";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { FeedbackTab } from "@/components/planning/feedback-tab";
 import { ScheduleTab } from "@/components/planning/schedule-tab";
 import { TeamTab } from "@/components/planning/team-tab";
-import { buttonClass, LinkButton } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { InstantNav } from "@/components/ui/instant-nav";
+import { pendingContentClass, tabItemClass, tabNavClass } from "@/components/ui/nav-classes";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Badge, EmptyState } from "@/components/ui/feedback";
 import { formatActionDate, formatActionTime, todayIso } from "@/lib/action-format";
 import { getAction } from "@/lib/actions-data";
@@ -63,9 +67,7 @@ async function Walkthrough({
   if (agenda.length === 0) {
     return (
       <>
-        <Link href={base} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
-          <ChevronLeft className="size-4" aria-hidden /> {meeting.title}
-        </Link>
+        <BackLink href={base}>{meeting.title}</BackLink>
         <EmptyState icon={<ClipboardList className="size-6" />} title="Die Agenda ist leer">
           Füge zuerst Punkte zur Agenda hinzu.
         </EmptyState>
@@ -106,7 +108,7 @@ async function Walkthrough({
         <Card>
           <CardContent className="pt-4">
             <NotesEditorLoader
-              key={live ? `a-${action.id}` : `a-${action.id}:${action.notesVersion}`}
+              key={`a-${action.id}`}
               actionId={action.id}
               live={live}
               roomId={live ? roomIdFor(user.org.id, "aktion", action.id) : undefined}
@@ -134,30 +136,29 @@ async function Walkthrough({
   return (
     <>
       {meeting.status === "laufend" && <AutoRefresh />}
-      <Link href={base} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
-        <ChevronLeft className="size-4" aria-hidden /> {meeting.title}
-      </Link>
+      <BackLink href={base}>{meeting.title}</BackLink>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Agenda-Navigation: Desktop als Liste, mobil als horizontale Leiste */}
-        <nav aria-label="Agenda" className="min-w-0">
-          <div className="mb-2 flex items-center justify-between px-1 text-sm font-bold uppercase tracking-wide text-muted">
+        <div className="peer min-w-0">
+          <div className="mb-2 flex items-center justify-between text-sm font-bold uppercase tracking-wide text-muted lg:px-1">
             <span>Agenda</span>
             <span>
               {index + 1}/{agenda.length}
             </span>
           </div>
-          <ol className="-mx-1 flex gap-1 overflow-x-auto scrollbar-none px-1 pb-1 lg:flex-col lg:overflow-visible">
-            {agenda.map((a, i) => (
-              <li key={a.id} className="shrink-0 lg:shrink">
-                <Link
-                  href={href(i + 1)}
-                  aria-current={i === index ? "step" : undefined}
-                  className={cn(
-                    "flex max-w-56 items-center gap-2 rounded-xl border px-2.5 py-2 text-sm lg:max-w-none",
-                    i === index ? "border-primary bg-primary-soft font-bold text-primary" : "border-transparent hover:bg-surface-2",
-                  )}
-                >
+          <InstantNav
+            label="Agenda"
+            current="step"
+            scroll
+            active={item.id}
+            className="-mx-4 flex gap-1 overflow-x-auto scrollbar-none px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0"
+            itemClassName="group/step flex max-w-56 shrink-0 items-center gap-2 rounded-xl border border-transparent px-2.5 py-2 text-sm transition-colors hover:bg-surface-2 aria-[current]:border-primary aria-[current]:bg-primary-soft aria-[current]:font-bold aria-[current]:text-primary lg:max-w-none"
+            items={agenda.map((a, i) => ({
+              key: a.id,
+              href: href(i + 1),
+              content: (
+                <>
                   <span
                     className={cn(
                       "grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold",
@@ -166,14 +167,16 @@ async function Walkthrough({
                   >
                     {a.done ? <Check className="size-3" strokeWidth={3} aria-hidden /> : i + 1}
                   </span>
-                  <span className={cn("truncate", a.done && i !== index && "text-muted line-through")}>{agendaItemLabel(a)}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
+                  <span className={cn("truncate", a.done && "text-muted line-through group-aria-[current]/step:text-primary group-aria-[current]/step:no-underline")}>
+                    {agendaItemLabel(a)}
+                  </span>
+                </>
+              ),
+            }))}
+          />
+        </div>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5 transition-opacity duration-150 peer-has-data-pending:opacity-50">
           <header>
             <div className="mb-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-muted">
               <span>
@@ -209,24 +212,23 @@ async function Walkthrough({
 
           {action && (
             <div>
-              <nav className="-mx-1 mb-4 flex gap-1 overflow-x-auto scrollbar-none border-b border-border px-1" aria-label="Bereiche">
-                {areas.map((a) => (
-                  <Link
-                    key={a.key}
-                    href={href(index + 1, a.key)}
-                    scroll={false}
-                    aria-current={a.key === area ? "page" : undefined}
-                    className={cn(
-                      "-mb-px inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold",
-                      a.key === area ? "border-primary text-primary" : "border-transparent text-muted hover:text-fg",
-                    )}
-                  >
-                    <a.icon className="size-4" aria-hidden /> {a.label}
-                    {badge[a.key] ? <span className="rounded-full bg-surface-2 px-1.5 text-xs font-bold text-muted">{badge[a.key]}</span> : null}
-                  </Link>
-                ))}
-              </nav>
-              {content}
+              <InstantNav
+                label="Bereiche"
+                active={area}
+                className={tabNavClass}
+                itemClassName={tabItemClass}
+                items={areas.map((a) => ({
+                  key: a.key,
+                  href: href(index + 1, a.key),
+                  content: (
+                    <>
+                      <a.icon className="size-4" aria-hidden /> {a.label}
+                      {badge[a.key] ? <span className="rounded-full bg-surface-2 px-1.5 text-xs font-bold text-muted">{badge[a.key]}</span> : null}
+                    </>
+                  ),
+                }))}
+              />
+              <div className={pendingContentClass}>{content}</div>
             </div>
           )}
 
@@ -249,10 +251,10 @@ async function Walkthrough({
                 <input type="hidden" name="meetingId" value={meeting.id} />
                 <input type="hidden" name="itemId" value={item.id} />
                 <input type="hidden" name="next" value={nextHref} />
-                <button type="submit" name="op" value="done" className={buttonClass("primary", "sm")}>
+                <SubmitButton name="op" value="done" size="sm">
                   <Check className="size-4" aria-hidden /> {isLast ? "Erledigt & zur Übersicht" : "Erledigt & weiter"}
                   {!isLast && <ChevronRight className="size-4" aria-hidden />}
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </div>
@@ -265,7 +267,7 @@ async function Walkthrough({
             </CardHeader>
             <CardContent>
               <NotesEditorLoader
-                key={live ? meeting.id : `${meeting.id}:${meeting.notesVersion}`}
+                key={meeting.id}
                 meetingId={meeting.id}
                 live={live}
                 roomId={live ? roomIdFor(user.org.id, "treffen", meeting.id) : undefined}
@@ -283,7 +285,7 @@ async function Walkthrough({
 
 export default function WalkthroughPage(props: PageProps<"/leiterrunde/[id]/ablauf">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <Walkthrough params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );

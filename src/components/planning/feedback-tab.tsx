@@ -36,7 +36,7 @@ export function FeedbackTab({ user, action, items }: { user: OrgUser; action: Ac
                             <form action={deleteFeedback}>
                               <input type="hidden" name="feedbackId" value={f.id} />
                               <input type="hidden" name="actionId" value={action.id} />
-                              <ConfirmSubmit confirm="Diesen Feedback-Punkt löschen?" className="text-muted hover:text-danger" aria-label="Löschen">
+                              <ConfirmSubmit confirm="Diesen Feedback-Punkt löschen?" className="tap-area grid place-items-center text-muted hover:text-danger" aria-label="Löschen">
                                 <Trash2 className="size-3.5" />
                               </ConfirmSubmit>
                             </form>

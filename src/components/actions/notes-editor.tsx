@@ -88,6 +88,8 @@ export type NotesEditorProps = {
   roomId?: string;
   /** Aufgaben der Aktion → Aufgaben-Blöcke („/Aufgabe“) */
   tasks?: TaskConfig;
+  /** Meldet die Version nach eigenem Speichern (siehe NotesEditorLoader) */
+  onVersionSaved?: (version: number) => void;
 };
 
 export function editorDictionary(placeholder?: string) {
@@ -141,6 +143,7 @@ export function EditorWithAutosave({
   live,
   tasks,
   children,
+  onVersionSaved,
 }: NotesEditorProps & { editor: AnyEditor; children?: React.ReactNode }) {
   const dark = useDarkMode();
   const delay = live ? LIVE_SAVE_DELAY_MS : SAVE_DELAY_MS;
@@ -152,6 +155,10 @@ export function EditorWithAutosave({
   const stopped = useRef(false);
 
   const retryRef = useRef<() => void>(() => {});
+  const onVersionSavedRef = useRef(onVersionSaved);
+  useEffect(() => {
+    onVersionSavedRef.current = onVersionSaved;
+  });
 
   const flush = useCallback(async () => {
     if (timer.current) {
@@ -180,6 +187,7 @@ export function EditorWithAutosave({
         }));
         if (result.ok) {
           version.current = result.version;
+          onVersionSavedRef.current?.(result.version);
           if (!pending.current) setState({ kind: "saved", at: result.savedAt });
         } else if (result.reason === "conflict") {
           stopped.current = true;
@@ -333,7 +341,7 @@ function SaveIndicator({ state, lastSavedLabel }: { state: SaveState; lastSavedL
       );
   }
   return (
-    <div className="flex min-h-5 items-center justify-end gap-1.5 text-xs font-semibold text-muted" aria-live="polite" data-save-state={state.kind}>
+    <div className="flex min-h-5 items-center justify-end gap-1.5 text-right text-xs font-semibold text-muted" aria-live="polite" data-save-state={state.kind}>
       {content}
     </div>
   );

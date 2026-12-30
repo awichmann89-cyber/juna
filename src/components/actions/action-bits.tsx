@@ -15,7 +15,7 @@ import type { ActionStatus, SeriesColor } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
 export function StatusBadge({ status }: { status: ActionStatus }) {
-  return <Badge tone={statusTone[status]}>{statusLabels[status]}</Badge>;
+  return <Badge tone={statusTone[status]} className="shrink-0 whitespace-nowrap tracking-normal">{statusLabels[status]}</Badge>;
 }
 
 export function SeriesDot({ color, className }: { color: SeriesColor | null; className?: string }) {
@@ -50,13 +50,13 @@ export function ActionRow({ action, today }: { action: ActionListItem; today?: s
   return (
     <Link
       href={`/aktionen/${action.id}`}
-      prefetch={false}
-      className={cn("flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-surface-2", past && "opacity-80")}
+      className={cn("flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-surface-2 active:bg-surface-2", past && "opacity-80")}
     >
       <DateTile date={action.date} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="truncate font-bold">{action.title}</span>
+      <div className="@container min-w-0 flex-1">
+        {/* Schmal: Status rechts außen; breit: direkt hinter dem Titel */}
+        <div className="flex items-start justify-between gap-2 @sm:items-center @sm:justify-start">
+          <span className="line-clamp-2 min-w-0 font-bold">{action.title}</span>
           <StatusBadge status={action.status} />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
@@ -68,7 +68,7 @@ export function ActionRow({ action, today }: { action: ActionListItem; today?: s
           )}
           {action.date && (
             <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5" aria-hidden />
+              <Clock className="size-3.5 shrink-0" aria-hidden />
               {action.endDate && action.endDate !== action.date ? formatActionDate(action, "short") : formatActionTime(action)}
             </span>
           )}
