@@ -58,8 +58,7 @@ async function MobileOrgName() {
 async function MobileNav() {
   const { items } = await navFor();
   if (items.length === 0) return null;
-  // Mobil max. 5 Einträge: weitere Bereiche und der Plattform-Link stehen auf der „Mehr“-Seite
-  return <BottomNav items={items.filter((i) => !i.more && (i.key !== "admin" || items.length <= 1))} />;
+  return <BottomNav items={items} />;
 }
 
 function SidebarSkeleton() {

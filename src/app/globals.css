@@ -93,6 +93,18 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
+/* „Mehr“-Menü fährt von unten ein */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-sheet[open] {
+    animation: nav-sheet-in 180ms ease-out;
+  }
+}
+@keyframes nav-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 /* BlockNote: an juna angleichen */
 .juna-editor .bn-editor {
   padding-inline: 2.75rem 0.75rem;

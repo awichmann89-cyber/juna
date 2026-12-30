@@ -82,9 +82,9 @@ function assert(cond, msg) {
   assert((await titles(lena, 'In Arbeit')).join('|') === 'Schlüsselliste aktualisieren|Gruppenkasse einführen', 'Reihenfolge falsch: ' + (await titles(lena, 'In Arbeit')));
   log('Karten zwischen Spalten und innerhalb der Reihenfolge gezogen');
 
-  // Mobil über das Pfeil-Menü
-  await tim.goto(BASE + '/einstellungen');
-  await tim.locator('main').getByRole('link', { name: /Sonstiges/ }).click();
+  // Mobil: über die untere Leiste öffnen, mit dem Pfeil-Menü verschieben
+  await tim.goto(BASE + '/uebersicht');
+  await tim.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Sonstiges' }).click();
   await tim.waitForURL('**/sonstiges');
   await Promise.all([saved(tim), tim.getByLabel('„Schlüsselliste aktualisieren“ verschieben').selectOption({ label: 'Offen' })]);
   await tim.reload();
@@ -135,9 +135,12 @@ function assert(cond, msg) {
   log('Wiki-Seite angelegt und beschrieben');
 
   // Tim (mobil, kein Admin): über „Mehr“ finden, suchen, mitschreiben, nicht löschen
-  await tim.goto(BASE + '/einstellungen');
-  await tim.locator('main').getByRole('link', { name: /Wiki/ }).click();
+  const more = tim.getByRole('dialog', { name: 'Mehr' });
+  await tim.getByRole('button', { name: 'Mehr' }).click();
+  await more.getByRole('link', { name: 'Meine Aufgaben' }).waitFor();
+  await more.getByRole('link', { name: 'Wiki' }).click();
   await tim.waitForURL('**/wiki');
+  await more.waitFor({ state: 'hidden' });
   await tim.getByRole('searchbox').fill('sicherungskasten');
   await tim.getByRole('button', { name: 'Suchen' }).click();
   await tim.waitForURL('**/wiki?suche=*');

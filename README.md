@@ -64,7 +64,7 @@ Der vollständige Projektplan liegt im claude.ai-Projekt „juna“ (`projektpla
 
 ## Sonstiges, Wiki und Inventar
 
-Mobil liegen alle drei Bereiche unter „Mehr“.
+Mobil steht „Sonstiges“ in der unteren Leiste; Wiki und Inventar liegen mit „Meine Aufgaben“ und den Einstellungen im Menü „Mehr“.
 
 - **Sonstiges** (`/sonstiges`): organisatorische Punkte ohne Termin auf einem Kanban-Board (Offen / In Arbeit / Zurückgestellt / Erledigt). Karten ziehen oder über das Pfeil-Menü verschieben (Touch, Tastatur); jeder Punkt hat Beschreibung, Aufgaben (feste Deadline), Verantwortliche und Dateien
   - Technisch eine Aktion mit `kind = 'thema'` (im Code „topic“; ohne Datum, Zeiten und Reihe), Spalte = `status`, Reihenfolge = `board_position`. Die Art steht beim Anlegen fest; Ideen, Kalender und Übersicht zeigen nur `kind = 'aktion'`. `/aktionen/<id>` leitet für solche Punkte weiter
