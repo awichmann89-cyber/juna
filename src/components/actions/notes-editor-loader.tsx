@@ -9,7 +9,7 @@ import type { NotesEditorProps } from "./notes-editor";
 const NotesEditor = dynamic(() => import("./notes-editor"), {
   ssr: false,
   loading: () => (
-    <div className="flex min-h-71 flex-col gap-3 pt-7">
+    <div className="flex min-h-39 sm:min-h-71 flex-col gap-3 pt-7">
       <Skeleton className="h-5 w-2/3" />
       <Skeleton className="h-5 w-1/2" />
       <Skeleton className="h-5 w-3/5" />

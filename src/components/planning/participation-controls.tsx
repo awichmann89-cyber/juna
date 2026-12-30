@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useOptimistic, useState } from "react";
-import { Check, CircleHelp, Clock, X } from "lucide-react";
+import { Check, CircleHelp, X } from "lucide-react";
 import {
   setParticipation,
   setPlanners,
@@ -99,7 +99,7 @@ export function WindowForm({
       {state.error && <Alert tone="error">{state.error}</Alert>}
       <input type="hidden" name="actionId" value={actionId} />
       <input type="hidden" name="userId" value={userId} />
-      <div className="flex flex-wrap items-end gap-3">
+      <div className={cn("items-end gap-2 sm:flex sm:flex-wrap sm:gap-3", multi ? "flex flex-wrap" : "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]")}>
         <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
           Komme ab
           <span className="flex gap-1.5">
@@ -112,7 +112,7 @@ export function WindowForm({
                 ))}
               </Select>
             )}
-            <Input name="fromTime" type="time" step={300} defaultValue={from?.time ?? ""} className="h-9 w-32 text-sm" />
+            <Input name="fromTime" type="time" step={300} defaultValue={from?.time ?? ""} className={cn("h-9 min-w-0 text-sm sm:w-32", multi ? "w-32" : "w-full")} />
           </span>
         </label>
         <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
@@ -127,11 +127,11 @@ export function WindowForm({
                 ))}
               </Select>
             )}
-            <Input name="untilTime" type="time" step={300} defaultValue={until?.time ?? ""} className="h-9 w-32 text-sm" />
+            <Input name="untilTime" type="time" step={300} defaultValue={until?.time ?? ""} className={cn("h-9 min-w-0 text-sm sm:w-32", multi ? "w-32" : "w-full")} />
           </span>
         </label>
-        <SubmitButton size="sm" variant="secondary" pendingText="…">
-          <Clock className="size-4" aria-hidden /> Speichern
+        <SubmitButton size="sm" variant="secondary">
+          <Check className="size-4" aria-hidden /> <span className={multi ? undefined : "sr-only sm:not-sr-only"}>Speichern</span>
         </SubmitButton>
       </div>
       <p className="text-xs text-muted">Leer lassen = die ganze Aktion. {state.ok && <span className="font-semibold text-success">{state.ok}</span>}</p>
@@ -190,7 +190,8 @@ export function PlannersForm({
   members: { id: string; name: string }[];
   selected: string[];
 }) {
-  const [open, setOpen] = useState(selected.length === 0);
+  // „auto“: noch niemand gewählt – am Desktop steht die Auswahl offen, auf dem Handy erst nach „Festlegen“
+  const [open, setOpen] = useState<boolean | "auto">(selected.length === 0 ? "auto" : false);
   // Erst nach dem Speichern zuklappen, damit nicht kurz die alte Auswahl erscheint
   const [state, action] = useActionState<PlanFormState, FormData>(async (prev, fd) => {
     const res = await setPlanners(prev, fd);
@@ -198,26 +199,25 @@ export function PlannersForm({
     return res;
   }, {});
   const names = members.filter((m) => selected.includes(m.id)).map((m) => m.name);
-  if (!open) {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
+  const summary = (
+      <div className={cn("flex flex-wrap items-center gap-2", open === "auto" && "sm:hidden")}>
+        {names.length === 0 && <span className="text-sm text-muted">Noch niemand festgelegt.</span>}
         {names.map((n) => (
           <span key={n} className="rounded-full bg-primary-soft px-2.5 py-0.5 text-sm font-semibold text-primary">
             {n}
           </span>
         ))}
-        <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-primary hover:underline">
-          Ändern
+        <button type="button" onClick={() => setOpen(true)} className="tap-area text-sm font-semibold text-primary hover:underline">
+          {names.length ? "Ändern" : "Festlegen"}
         </button>
         {state.ok && <span className="text-xs font-semibold text-success">{state.ok}</span>}
       </div>
-    );
-  }
+  );
+  if (!open) return summary;
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-3"
-    >
+    <>
+    {open === "auto" && summary}
+    <form action={action} className={cn("flex-col gap-3", open === "auto" ? "hidden sm:flex" : "flex")}>
       <input type="hidden" name="actionId" value={actionId} />
       <div className="flex flex-wrap gap-2">
         {members.map((m) => (
@@ -233,5 +233,6 @@ export function PlannersForm({
         Planungsteam speichern
       </SubmitButton>
     </form>
+    </>
   );
 }

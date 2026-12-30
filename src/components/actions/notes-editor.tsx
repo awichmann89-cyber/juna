@@ -108,7 +108,7 @@ const LiveNotesEditor = lazy(() => import("./live-notes-editor"));
 export default function NotesEditor(props: NotesEditorProps) {
   if (props.live) {
     return (
-      <Suspense fallback={<div className="min-h-64" />}>
+      <Suspense fallback={<div className="min-h-32 sm:min-h-64" />}>
         <LiveNotesEditor {...props} />
       </Suspense>
     );
@@ -242,7 +242,7 @@ export function EditorWithAutosave({
   }, [flush]);
 
   const view = (
-      <div className="juna-editor -mx-2 min-h-64 rounded-xl sm:-mx-3">
+      <div className="juna-editor -mx-2 min-h-32 sm:min-h-64 rounded-xl sm:-mx-3">
         <BlockNoteView
           editor={editor}
           theme={dark ? darkTheme : lightTheme}

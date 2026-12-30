@@ -13,7 +13,7 @@ export default function LiveNotesEditor(props: NotesEditorProps) {
   return (
     <LiveblocksProvider authEndpoint="/api/liveblocks-auth" throttle={50}>
       <RoomProvider id={props.roomId} initialPresence={{}}>
-        <ClientSideSuspense fallback={<div className="min-h-64" />}>
+        <ClientSideSuspense fallback={<div className="min-h-32 sm:min-h-64" />}>
           <LiveEditor {...props} />
         </ClientSideSuspense>
       </RoomProvider>

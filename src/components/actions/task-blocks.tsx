@@ -212,9 +212,9 @@ export function TaskBlocksProvider({ editor, config, children }: { editor: AnyEd
       {children}
 
       {others.length > 0 && (
-        <section className="mt-4 rounded-2xl border border-border bg-surface-2/60 p-3" aria-label="Weitere Aufgaben">
-          <h3 className="mb-1 px-1 text-sm font-bold">Weitere Aufgaben dieser Aktion</h3>
-          <p className="mb-2 px-1 text-xs text-muted">
+        <section className="-mx-2.5 -mb-2.5 mt-2 rounded-2xl border border-border bg-surface-2/60 p-2.5 sm:mx-0 sm:mb-0 sm:mt-4 sm:p-3" aria-label="Weitere Aufgaben">
+          <h3 className="mb-2 px-1 text-sm font-bold sm:mb-1">Weitere Aufgaben dieser Aktion</h3>
+          <p className="mb-2 hidden px-1 text-xs text-muted sm:block">
             Stehen noch nicht in der Planung (z. B. übernommen oder aus „Aus dem letzten Mal“). Mit „Einfügen“ ans Ende setzen oder per
             „/Aufgabe“ an eine bestimmte Stelle.
           </p>
@@ -226,8 +226,8 @@ export function TaskBlocksProvider({ editor, config, children }: { editor: AnyEd
                 today={config.today}
                 onEdit={() => setDialog({ mode: "edit", taskId: t.id })}
                 trailing={
-                  <button type="button" onClick={() => insertAtEnd(t.id)} className="inline-flex shrink-0 items-center gap-1 self-center text-xs font-semibold text-primary hover:underline">
-                    <Plus className="size-3.5" aria-hidden /> Einfügen
+                  <button type="button" onClick={() => insertAtEnd(t.id)} title="In die Planung einfügen" className="tap-area inline-flex shrink-0 items-center gap-1 self-center text-xs font-semibold text-primary hover:underline">
+                    <Plus className="size-5 sm:size-3.5" aria-hidden /> <span className="sr-only sm:not-sr-only">Einfügen</span>
                   </button>
                 }
               />

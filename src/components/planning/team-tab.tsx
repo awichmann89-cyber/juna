@@ -62,7 +62,7 @@ export function TeamTab({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Planungsteam</CardTitle>
-          <CardDescription>Verantwortlich für die Aktion – wird bei kurzfristigen Absagen benachrichtigt (ab Phase 6).</CardDescription>
+          <CardDescription>Verantwortlich für die Aktion<span className="hidden sm:inline"> – wird bei kurzfristigen Absagen benachrichtigt (ab Phase 6)</span>.</CardDescription>
         </CardHeader>
         <CardContent>
           <PlannersForm
@@ -79,8 +79,8 @@ export function TeamTab({
             <Users className="size-5 text-primary" aria-hidden /> Wer ist dabei?
           </CardTitle>
           <CardDescription>
-            {counts.dabei} dabei · {counts.vielleicht} vielleicht · {counts.nicht_dabei} nicht dabei · {open} offen. Jede*r kann
-            hier eintragen – z. B. der Protokollführer im Treffen.
+            {counts.dabei} dabei · {counts.vielleicht} vielleicht · {counts.nicht_dabei} nicht dabei · {open} offen.
+            <span className="hidden sm:inline"> Jede*r kann hier eintragen – z. B. der Protokollführer im Treffen.</span>
           </CardDescription>
         </CardHeader>
         <CardContent className="px-2 pb-2">
@@ -92,9 +92,9 @@ export function TeamTab({
                 const p = byUser.get(m.id);
                 const window = p ? formatWindow(p.presentFrom, p.presentUntil, multiDay) : null;
                 return (
-                  <li key={m.id} className="flex flex-col gap-2 px-3 py-3">
+                  <li key={m.id} className="flex flex-col gap-1.5 px-3 py-2.5 sm:gap-2 sm:py-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <Avatar name={m.name} className="size-8 text-xs" />
+                      <Avatar name={m.name} className="hidden size-8 text-xs sm:grid" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold">{m.name}</span>
@@ -111,14 +111,14 @@ export function TeamTab({
                       <ParticipationButtons actionId={action.id} userId={m.id} current={p?.status ?? null} size="sm" />
                     </div>
                     {p && p.status !== "nicht_dabei" && action.date && (
-                      <details className="ml-11">
-                        <summary className="cursor-pointer list-none text-xs font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
+                      <details className="sm:ml-11">
+                        <summary className="tap-area w-fit cursor-pointer list-none text-xs font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
                           Zeiten{planning.slots.length > 0 ? " & Zeitslots" : ""} anpassen
                         </summary>
                         <div className="mt-2 flex flex-col gap-3">
                           <WindowForm actionId={action.id} userId={m.id} days={days} from={split(p.presentFrom)} until={split(p.presentUntil)} />
                           {planning.slots.length > 0 && (
-                            <ul className="flex flex-col gap-1.5">
+                            <ul className="flex flex-col gap-2.5">
                               {planning.slots.map((s) => (
                                 <li key={s.id} className="flex items-center gap-2 text-sm">
                                   <span className="w-24 shrink-0 tabular-nums text-muted">
