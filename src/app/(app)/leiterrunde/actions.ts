@@ -229,7 +229,7 @@ export async function addAgendaItem(_prev: MeetingFormState, formData: FormData)
     throw e;
   }
   refresh(meetingId);
-  revalidatePath("/aktionen", "layout"); // Themen zeigen, wo sie eingeplant sind
+  revalidatePath("/sonstiges", "layout"); // Karten zeigen, wo sie eingeplant sind
   return { ok: "Zur Agenda hinzugefügt." };
 }
 

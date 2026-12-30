@@ -45,7 +45,7 @@ export async function listActions(
   opts: { view: ActionView; today: string; seriesId?: string; limit?: number },
 ): Promise<ActionListItem[]> {
   return withUser(user.id, async (tx) => {
-    // Themen haben eine eigene Liste (topics-data)
+    // „Sonstiges“ hat eine eigene Liste (topics-data)
     const conds = [eq(a.orgId, user.org.id), eq(a.kind, "aktion")];
     if (opts.seriesId) conds.push(eq(a.seriesId, opts.seriesId));
     if (opts.view === "ideen") conds.push(isNull(a.date));

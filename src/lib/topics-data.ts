@@ -1,9 +1,10 @@
 import "server-only";
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { schema, withUser } from "@/db";
 import type { MeetingStatus } from "@/db/schema";
 import type { OrgUser } from "@/lib/auth";
 import type { TopicStatus } from "@/lib/topics";
+import { excerpt } from "@/lib/wiki";
 
 const a = schema.actions;
 
@@ -12,12 +13,14 @@ export type TopicListItem = {
   title: string;
   status: TopicStatus;
   planners: string | null;
-  openTasks: number;
+  tasks: number;
+  tasksDone: number;
+  excerpt: string;
   nextMeeting: string | null;
 };
 
 export async function listTopics(user: OrgUser): Promise<TopicListItem[]> {
-  return withUser(user.id, (tx) =>
+  const rows = await withUser(user.id, (tx) =>
     tx
       .select({
         id: a.id,
@@ -27,21 +30,24 @@ export async function listTopics(user: OrgUser): Promise<TopicListItem[]> {
           select string_agg(p.display_name, ', ' order by p.display_name)
           from public.action_planners ap join public.profiles p on p.id = ap.user_id
           where ap.action_id = "actions"."id")`,
-        openTasks: sql<number>`(select count(*)::int from public.tasks t where t.action_id = "actions"."id" and t.status = 'offen')`,
-        // Nächstes Treffen, auf dessen Agenda das Thema noch offen steht
+        tasks: sql<number>`(select count(*)::int from public.tasks t where t.action_id = "actions"."id")`,
+        tasksDone: sql<number>`(select count(*)::int from public.tasks t where t.action_id = "actions"."id" and t.status = 'erledigt')`,
+        text: sql<string>`left(${a.notesText}, 300)`,
+        // Nächstes Treffen, auf dessen Agenda der Punkt noch offen steht
         nextMeeting: sql<string | null>`(
           select min(m.date)::text from public.meeting_agenda ma join public.meetings m on m.id = ma.meeting_id
           where ma.action_id = "actions"."id" and not ma.done and m.status <> 'abgeschlossen')`,
       })
       .from(a)
       .where(and(eq(a.orgId, user.org.id), eq(a.kind, "thema")))
-      .orderBy(desc(a.updatedAt), asc(a.title)),
-  ) as Promise<TopicListItem[]>;
+      .orderBy(asc(a.boardPosition), asc(a.createdAt)),
+  );
+  return rows.map(({ text, status, ...r }) => ({ ...r, status: status as TopicStatus, excerpt: excerpt(text, undefined, 120) }));
 }
 
 export type TopicMeeting = { id: string; title: string; date: string; status: MeetingStatus; onAgenda: boolean };
 
-/** Treffen, auf deren Agenda das Thema steht, und noch nicht abgeschlossene, auf die es gesetzt werden kann */
+/** Treffen, auf deren Agenda der Punkt steht, und noch nicht abgeschlossene, auf die er gesetzt werden kann */
 export async function topicMeetings(user: OrgUser, actionId: string): Promise<TopicMeeting[]> {
   const m = schema.meetings;
   const onAgenda = sql<boolean>`exists (

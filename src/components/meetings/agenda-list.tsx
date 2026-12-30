@@ -15,9 +15,9 @@ export function agendaItemDate(item: AgendaItem) {
   return formatActionDate({ date: item.actionDate, endDate: item.actionEndDate }, "short");
 }
 
-/** Themen heißen auf der Agenda „Thema“ statt „Planung“ */
+/** Punkte aus „Sonstiges“ heißen auch auf der Agenda so */
 export function agendaBadge(item: AgendaItem) {
-  return item.actionKind === "thema" ? "Thema" : agendaKindLabels[item.kind];
+  return item.actionKind === "thema" ? "Sonstiges" : agendaKindLabels[item.kind];
 }
 
 const kindTone = { feedback: "warning", planung: "primary", sonstiges: "neutral" } as const;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
   CalendarClock,
@@ -33,7 +33,6 @@ import { liveblocksEnabled, roomIdFor } from "@/lib/liveblocks";
 import { FeedbackTab } from "@/components/planning/feedback-tab";
 import { LastTime } from "@/components/planning/last-time";
 import { ScheduleTab } from "@/components/planning/schedule-tab";
-import { TopicPage } from "@/components/topics/topic-page";
 import { TeamTab } from "@/components/planning/team-tab";
 import {
   actionFeedback,
@@ -127,7 +126,8 @@ async function ActionPage({
   const [action, counts] = await Promise.all([getAction(user, id), validId ? planningCounts(user, id) : null]);
   if (!action || !counts) notFound();
   if (action.kind === "thema") {
-    return <TopicPage user={user} topic={action} tab={sp.tab === "dateien" ? "dateien" : "planung"} counts={counts} />;
+    // Aufgaben und Kalender verlinken einheitlich auf /aktionen
+    redirect(`/sonstiges/${action.id}`);
   }
   const requested = typeof sp.tab === "string" ? (tabAliases[sp.tab] ?? sp.tab) : undefined;
   const tab: TabKey = tabs.some((t) => t.key === requested) ? (requested as TabKey) : "zeitplan";

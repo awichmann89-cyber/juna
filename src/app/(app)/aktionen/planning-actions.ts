@@ -49,6 +49,7 @@ async function memberIds(tx: Tx, user: OrgUser, ids: string[]) {
 
 const refresh = (actionId: string) => {
   revalidatePath(`/aktionen/${actionId}`);
+  revalidatePath("/sonstiges", "layout");
   revalidatePath("/aufgaben");
   revalidatePath("/uebersicht");
   revalidatePath("/leiterrunde", "layout");

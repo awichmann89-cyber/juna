@@ -76,6 +76,7 @@ export async function uploadFileServer(_prev: FileFormState, formData: FormData)
     done.push(file.name);
   }
   revalidatePath(`/aktionen/${actionId.data}`);
+  revalidatePath(`/sonstiges/${actionId.data}`);
   return { ok: `Hochgeladen: ${done.join(", ")}` };
 }
 
@@ -105,6 +106,7 @@ export async function registerUploadedFile(input: { actionId: string; key: strin
     groupLabel: group.data,
   });
   revalidatePath(`/aktionen/${actionId.data}`);
+  revalidatePath(`/sonstiges/${actionId.data}`);
   return { ok: `Hochgeladen: ${input.filename}` };
 }
 
@@ -121,6 +123,7 @@ export async function deleteFile(formData: FormData) {
   );
   if (row) await deleteFiles([row.key]);
   revalidatePath(`/aktionen/${actionId}`);
+  revalidatePath(`/sonstiges/${actionId}`);
 }
 
 export async function setFileGroup(formData: FormData) {
@@ -135,4 +138,5 @@ export async function setFileGroup(formData: FormData) {
       .where(and(eq(schema.actionFiles.id, fileId), eq(schema.actionFiles.actionId, actionId))),
   );
   revalidatePath(`/aktionen/${actionId}`);
+  revalidatePath(`/sonstiges/${actionId}`);
 }

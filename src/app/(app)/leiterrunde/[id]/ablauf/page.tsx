@@ -83,7 +83,7 @@ async function Walkthrough({
   const defaultArea: AreaKey = item.kind === "feedback" ? "feedback" : "team";
   const bereich = sp.bereich === "aufgaben" || sp.bereich === "notizen" ? "planung" : sp.bereich;
   const topic = item.actionKind === "thema";
-  // Themen haben nur Notizen und Aufgaben
+  // „Sonstiges“ hat nur Beschreibung und Aufgaben
   const area: AreaKey = topic ? "planung" : areas.some((a) => a.key === bereich) ? (bereich as AreaKey) : defaultArea;
   const isLast = index === agenda.length - 1;
   const nextHref = isLast ? base : href(index + 2);
@@ -206,8 +206,8 @@ async function Walkthrough({
                     <MapPin className="size-4" aria-hidden /> {action.location}
                   </span>
                 )}
-                <Link href={`/aktionen/${action.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-                  {topic ? "Thema öffnen" : "Aktion öffnen"} <ExternalLink className="size-3.5" aria-hidden />
+                <Link href={topic ? `/sonstiges/${action.id}` : `/aktionen/${action.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                  {topic ? "Punkt öffnen" : "Aktion öffnen"} <ExternalLink className="size-3.5" aria-hidden />
                 </Link>
                 {topic && <TopicStatusButton id={action.id} status={action.status} />}
               </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveTopic, type TopicFormState } from "@/app/(app)/aktionen/topic-actions";
+import { saveTopic, type TopicFormState } from "@/app/(app)/sonstiges/actions";
 import { LinkButton } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -25,7 +25,7 @@ export function TopicForm({ id, title, status, cancelHref }: { id?: string; titl
           autoFocus={!id}
         />
       </Field>
-      <Field label="Status" htmlFor="status" hint="Offene Themen schlägt juna bei neuen Leiterrunden für die Agenda vor.">
+      <Field label="Spalte" htmlFor="status" hint="Offene Punkte schlägt juna bei neuen Leiterrunden für die Agenda vor.">
         <Select id="status" name="status" defaultValue={state.values?.status ?? status ?? "geplant"}>
           {topicStatusOrder.map((s) => (
             <option key={s} value={s}>
@@ -38,7 +38,7 @@ export function TopicForm({ id, title, status, cancelHref }: { id?: string; titl
         <LinkButton href={cancelHref} variant="secondary">
           Abbrechen
         </LinkButton>
-        <SubmitButton pendingText="Speichern …">{id ? "Speichern" : "Thema anlegen"}</SubmitButton>
+        <SubmitButton pendingText="Speichern …">{id ? "Speichern" : "Punkt anlegen"}</SubmitButton>
       </div>
     </form>
   );

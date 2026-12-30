@@ -62,12 +62,15 @@ Der vollständige Projektplan liegt im claude.ai-Projekt „juna“ (`projektpla
 - „Von früherer Durchführung übernehmen“ biegt Aufgaben-Blöcke auf die neu angelegten Aufgaben um (ohne übernommene Aufgaben werden es Checklisten-Punkte)
 - Alte Links `?tab=notizen` und `?tab=aufgaben` führen zur Planung
 
-## Themen und Wiki
+## Sonstiges, Wiki und Inventar
 
-- **Themen** (`/aktionen?ansicht=themen`): organisatorische Punkte ohne Termin mit Notizen, Aufgaben (feste Deadline), Verantwortlichen und Dateien; Status Offen / In Arbeit / Zurückgestellt / Erledigt
-  - Technisch eine Aktion mit `kind = 'thema'` (ohne Datum, Zeiten und Reihe). Die Art steht beim Anlegen fest; Ideen, Kalender und Übersicht zeigen nur `kind = 'aktion'`
-  - Auf die Agenda einer Leiterrunde setzen: auf der Themenseite oder beim Treffen („Punkt hinzufügen“ → Thema). Der Agenda-Vorschlag enthält alle offenen Themen und die in Arbeit
-- **Wiki** (`/wiki`, mobil unter „Mehr“): Seiten mit optionaler Kategorie, Suche in Titel, Kategorie und Text, derselbe Editor wie bei Aktionen (inkl. Echtzeit). Alle Mitglieder schreiben, löschen dürfen nur Admins
+Mobil liegen alle drei Bereiche unter „Mehr“.
+
+- **Sonstiges** (`/sonstiges`): organisatorische Punkte ohne Termin auf einem Kanban-Board (Offen / In Arbeit / Zurückgestellt / Erledigt). Karten ziehen oder über das Pfeil-Menü verschieben (Touch, Tastatur); jeder Punkt hat Beschreibung, Aufgaben (feste Deadline), Verantwortliche und Dateien
+  - Technisch eine Aktion mit `kind = 'thema'` (im Code „topic“; ohne Datum, Zeiten und Reihe), Spalte = `status`, Reihenfolge = `board_position`. Die Art steht beim Anlegen fest; Ideen, Kalender und Übersicht zeigen nur `kind = 'aktion'`. `/aktionen/<id>` leitet für solche Punkte weiter
+  - Auf die Agenda einer Leiterrunde setzen: auf der Seite des Punkts oder beim Treffen („Punkt hinzufügen“ → Sonstiges). Der Agenda-Vorschlag enthält alles, was offen oder in Arbeit ist
+- **Wiki** (`/wiki`): Seiten mit optionaler Kategorie, Suche in Titel, Kategorie und Text, derselbe Editor wie bei Aktionen (inkl. Echtzeit). Alle Mitglieder schreiben, löschen dürfen nur Admins
+- **Inventar** (`/inventar`): Gegenstände mit Anzahl, Kategorie, Lagerort, Zustand, „Ausgeliehen an“ und Notiz; Suche und Filter. Alle Mitglieder pflegen, löschen dürfen nur Admins
 
 ## Einrichtung
 

@@ -1,4 +1,4 @@
-import { ClipboardList, FolderOpen, MessagesSquare, Pencil, UserRoundCheck, Users } from "lucide-react";
+import { ClipboardList, FolderOpen, Pencil, UserRoundCheck, Users } from "lucide-react";
 import { StatusBadge } from "@/components/actions/action-bits";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
 import { FilesTab } from "@/components/files/files-tab";
@@ -22,11 +22,11 @@ import { TopicStatusButton } from "./topic-status-button";
 const savedFmt = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" });
 
 const tabs = [
-  { key: "planung", label: "Notizen & Aufgaben", icon: ClipboardList },
+  { key: "planung", label: "Beschreibung & Aufgaben", icon: ClipboardList },
   { key: "dateien", label: "Dateien", icon: FolderOpen },
 ] as const;
 
-/** Detailseite eines Themas: wie eine Aktion, aber ohne Termin, Zeitplan, Teilnahme und Feedback */
+/** Detailseite eines Punkts unter „Sonstiges“: wie eine Aktion, aber ohne Termin, Zeitplan, Teilnahme und Feedback */
 export async function TopicPage({
   user,
   topic,
@@ -81,19 +81,16 @@ export async function TopicPage({
 
   return (
     <>
-      <BackLink href="/aktionen?ansicht=themen">Themen</BackLink>
+      <BackLink href="/sonstiges">Sonstiges</BackLink>
       <header className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <div className="mb-1 inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
-            <MessagesSquare className="size-4" aria-hidden /> Thema
-          </div>
           <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-extrabold tracking-tight md:text-3xl">
             {topic.title} <StatusBadge status={topic.status} kind="thema" />
           </h1>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <TopicStatusButton id={topic.id} status={topic.status} />
-          <LinkButton href={`/aktionen/${topic.id}/bearbeiten`} variant="secondary" size="sm">
+          <LinkButton href={`/sonstiges/${topic.id}/bearbeiten`} variant="secondary" size="sm">
             <Pencil className="size-4" aria-hidden /> Bearbeiten
           </LinkButton>
         </div>
@@ -102,13 +99,13 @@ export async function TopicPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <InstantNav
-            label="Bereiche des Themas"
+            label="Bereiche des Punkts"
             active={tab}
             className={tabNavClass}
             itemClassName={tabItemClass}
             items={tabs.map((t) => ({
               key: t.key,
-              href: t.key === "planung" ? `/aktionen/${topic.id}` : `/aktionen/${topic.id}?tab=${t.key}`,
+              href: t.key === "planung" ? `/sonstiges/${topic.id}` : `/sonstiges/${topic.id}?tab=${t.key}`,
               content: (
                 <>
                   <t.icon className="size-4" aria-hidden /> {t.label}

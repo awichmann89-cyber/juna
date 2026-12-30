@@ -429,7 +429,7 @@ describe.skipIf(!url)("RLS / Mandantentrennung", () => {
 
   // --- Phase 4: Treffen & Dateien -----------------------------------------
   // Hinweis: asUser() rollt zurück – dauerhafte Fixtures daher als Owner anlegen.
-  it("Themen: ohne Termin und Reihe; Art nachträglich nicht änderbar", async () => {
+  it("Sonstiges (kind = thema): ohne Termin und Reihe; Art nachträglich nicht änderbar", async () => {
     await asUser(ids.memberA, async (c) => {
       const { rows } = await c.query(
         `insert into public.actions (org_id, title, kind) values ($1, 'Schlüsselliste', 'thema') returning status, date`,
@@ -468,6 +468,30 @@ describe.skipIf(!url)("RLS / Mandantentrennung", () => {
       expect([byMember, byAdmin]).toEqual([0, 1]);
     } finally {
       await db.query(`delete from public.wiki_pages where id = $1`, [pageA]);
+    }
+  });
+
+  it("Inventar: nur die eigene Organisation; alle schreiben, löschen nur Admins", async () => {
+    const itemA = "aaaaaaaa-6666-0000-0000-000000000001";
+    await db.query(`insert into public.inventory_items (id, org_id, name, quantity) values ($1, $2, 'Zelt', 4)`, [itemA, ids.orgA]);
+    try {
+      expect(await asUser(ids.memberB, async (c) => (await c.query(`select id from public.inventory_items`)).rows)).toEqual([]);
+      const foreign = await asUser(ids.memberB, async (c) => (await c.query(`update public.inventory_items set quantity = 0 where id = $1`, [itemA])).rowCount);
+      expect(foreign).toBe(0);
+      await asUser(ids.memberB, async (c) => {
+        await expectDenied(c.query(`insert into public.inventory_items (org_id, name) values ($1, 'Eingeschleust')`, [ids.orgA]));
+      });
+      await asUser(ids.memberA, async (c) => {
+        const { rows } = await c.query(`update public.inventory_items set lent_to = 'KjG' where id = $1 returning updated_by`, [itemA]);
+        expect(rows).toEqual([{ updated_by: ids.memberA }]);
+        await expectDenied(c.query(`update public.inventory_items set org_id = $2 where id = $1`, [itemA, ids.orgB]));
+      });
+      expect(await asUser(ids.deactivatedA, async (c) => (await c.query(`select id from public.inventory_items`)).rows)).toEqual([]);
+      const byMember = await asUser(ids.memberA, async (c) => (await c.query(`delete from public.inventory_items where id = $1`, [itemA])).rowCount);
+      const byAdmin = await asUser(ids.adminA, async (c) => (await c.query(`delete from public.inventory_items where id = $1`, [itemA])).rowCount);
+      expect([byMember, byAdmin]).toEqual([0, 1]);
+    } finally {
+      await db.query(`delete from public.inventory_items where id = $1`, [itemA]);
     }
   });
 

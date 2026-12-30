@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 
 type Item = { id: string; label: string };
 
-/** Thema auf die Agenda einer anstehenden Leiterrunde setzen */
+/** Punkt auf die Agenda einer anstehenden Leiterrunde setzen */
 export function TopicMeetings({ actionId, planned, available }: { actionId: string; planned: Item[]; available: Item[] }) {
   const [state, action] = useActionState<MeetingFormState, FormData>(addAgendaItem, {});
   return (

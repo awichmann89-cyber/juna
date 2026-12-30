@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statusDisplay } from "@/lib/topics";
+import { moveCard, statusDisplay } from "@/lib/topics";
 import { excerpt, likePattern } from "@/lib/wiki";
 
 describe("Wiki", () => {
@@ -17,9 +17,22 @@ describe("Wiki", () => {
   });
 });
 
-describe("Themen", () => {
+describe("Sonstiges", () => {
   it("eigene Statusnamen, Aktionen bleiben unverändert", () => {
     expect(statusDisplay("geplant", "thema").label).toBe("Offen");
     expect(statusDisplay("geplant").label).toBe("Geplant");
+  });
+
+  it("Karten verschieben: vor eine andere, ans Ende, auf sich selbst", () => {
+    const cards = [
+      { id: "a", status: "geplant" as const },
+      { id: "b", status: "geplant" as const },
+      { id: "c", status: "in_planung" as const },
+    ];
+    const show = (list: { id: string; status: string }[]) => list.map((c) => `${c.id}:${c.status}`).join(" ");
+    expect(show(moveCard(cards, { id: "b", status: "geplant", beforeId: "a" }))).toBe("b:geplant a:geplant c:in_planung");
+    expect(show(moveCard(cards, { id: "a", status: "in_planung", beforeId: "c" }))).toBe("b:geplant a:in_planung c:in_planung");
+    expect(show(moveCard(cards, { id: "a", status: "in_planung", beforeId: null }))).toBe("b:geplant c:in_planung a:in_planung");
+    expect(moveCard(cards, { id: "a", status: "geplant", beforeId: "a" })).toBe(cards);
   });
 });

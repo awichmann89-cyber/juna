@@ -158,7 +158,8 @@ export async function deleteAction(formData: FormData) {
   await deleteLiveRoom(user.org.id, "aktion", id);
   revalidatePath("/aktionen", "layout");
   revalidatePath("/uebersicht");
-  redirect(kind === "thema" ? "/aktionen?ansicht=themen" : "/aktionen");
+  if (kind === "thema") revalidatePath("/sonstiges", "layout");
+  redirect(kind === "thema" ? "/sonstiges" : "/aktionen");
 }
 
 export type SaveNotesResult =

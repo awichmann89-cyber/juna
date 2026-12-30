@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BookOpen, ChevronRight, LogOut, ShieldCheck, Users } from "lucide-react";
+import { BookOpen, ChevronRight, LogOut, Package, ShieldCheck, SquareKanban, Users } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -63,8 +63,10 @@ async function Settings() {
     <>
     {user.org && (
       <Card className="mb-4 md:hidden">
-        <CardContent className="p-2">
+        <CardContent className="flex flex-col p-2">
+          <LinkRow href="/sonstiges" icon={<SquareKanban className="size-5" aria-hidden />} title="Sonstiges" text="Organisatorisches ohne Termin" />
           <LinkRow href="/wiki" icon={<BookOpen className="size-5" aria-hidden />} title="Wiki" text="Wissen, Abläufe und Ansprechpersonen" />
+          <LinkRow href="/inventar" icon={<Package className="size-5" aria-hidden />} title="Inventar" text="Material, Lagerorte und Ausgeliehenes" />
         </CardContent>
       </Card>
     )}

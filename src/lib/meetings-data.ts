@@ -20,7 +20,7 @@ export const meetingStatusLabels: Record<MeetingStatus, string> = {
 export const agendaKindLabels: Record<AgendaKind, string> = {
   feedback: "Feedback",
   planung: "Planung",
-  sonstiges: "Sonstiges",
+  sonstiges: "Freier Punkt",
 };
 export const attendanceLabels: Record<AttendanceStatus, string> = {
   anwesend: "Anwesend",
@@ -152,7 +152,7 @@ export async function meetingAttendance(user: OrgUser, meetingId: string) {
   return new Map(rows.map((r) => [r.userId, r.status]));
 }
 
-/** Aktionen, die als Agendapunkt hinzugefügt werden können (kommende, letzte 3 Monate, Ideen, nicht erledigte Themen) */
+/** Aktionen, die als Agendapunkt hinzugefügt werden können (kommende, letzte 3 Monate, Ideen, nicht Erledigtes aus „Sonstiges“) */
 export async function agendaCandidates(user: OrgUser, meetingDate: string) {
   const a = schema.actions;
   return withUser(user.id, (tx) =>
@@ -174,7 +174,7 @@ export async function agendaCandidates(user: OrgUser, meetingDate: string) {
  * Agenda-Vorschlag:
  * - Feedback: vergangene Aktionen der letzten 90 Tage (nicht Idee) ohne Feedback
  * - Planung: Monatstreffen → nächste 8 Wochen; Jahresplanung → nächste 12 Monate + Ideen ohne Termin
- * - Themen: alle offenen und in Arbeit (nicht zurückgestellt oder erledigt)
+ * - Sonstiges: alle offenen und in Arbeit (nicht zurückgestellt oder erledigt)
  */
 export async function suggestAgenda(tx: Tx, orgId: string, type: MeetingType, date: string) {
   const a = schema.actions;

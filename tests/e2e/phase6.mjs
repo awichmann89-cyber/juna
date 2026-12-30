@@ -1,5 +1,5 @@
 /**
- * End-to-End: Themen (organisatorische Punkte ohne Termin) auf der Agenda der Leiterrunde und Wiki.
+ * End-to-End: Sonstiges (Kanban-Board, Agenda der Leiterrunde), Wiki und Inventar.
  * Läuft NACH flow.mjs und phase2.mjs bis phase5.mjs auf derselben Datenbank.
  */
 import { chromium, devices } from 'playwright';
@@ -24,34 +24,74 @@ function assert(cond, msg) {
   const tim = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
   await login(tim, 'tim@test.de', 'Tim-Passwort-1');
 
-  // ---------------------------------------------------------------- Themen
+  // ---------------------------------------------------------------- Sonstiges
   const newTopic = async (title) => {
-    await lena.goto(BASE + '/aktionen?ansicht=themen');
-    await lena.getByRole('link', { name: 'Neues Thema' }).click();
+    await lena.goto(BASE + '/sonstiges');
+    await lena.getByRole('link', { name: 'Neuer Punkt' }).click();
     await lena.fill('#title', title);
-    await lena.getByRole('button', { name: 'Thema anlegen' }).click();
-    await lena.waitForURL(/\/aktionen\/[0-9a-f-]{36}$/);
+    await lena.getByRole('button', { name: 'Punkt anlegen' }).click();
+    await lena.waitForURL(/\/sonstiges\/[0-9a-f-]{36}$/);
     return lena.url();
   };
   const topicUrl = await newTopic('Schlüsselliste aktualisieren');
-  assert((await lena.getByRole('link', { name: /Zeitplan|Feedback/ }).count()) === 0, 'Thema zeigt Zeitplan oder Feedback');
+  const topicId = topicUrl.split('/').pop();
+  assert((await lena.getByRole('link', { name: /Zeitplan|Feedback/ }).count()) === 0, 'Punkt zeigt Zeitplan oder Feedback');
   await lena.locator('.bn-editor').click();
   await lena.keyboard.type('Wer hat welchen Schlüssel?');
+  await lena.keyboard.press('Enter');
+  await lena.keyboard.type('/Aufgabe');
+  await lena.getByRole('option', { name: /Aufgabe/ }).first().click();
+  const dialog = lena.getByRole('dialog');
+  await dialog.locator('input[name=title]').fill('Schlüssel zählen');
+  await dialog.locator('button[type=submit]').click();
+  await lena.locator('[data-task-block]').getByText('Schlüssel zählen').waitFor();
   await lena.getByText(/Gespeichert um/).waitFor();
   const planners = lena.locator('form', { has: lena.getByRole('button', { name: 'Verantwortliche speichern' }) });
   await planners.getByText('Tim Teamer', { exact: true }).click();
   await planners.getByRole('button', { name: 'Verantwortliche speichern' }).click();
   await lena.getByText('Gespeichert.', { exact: true }).waitFor();
-  log('Thema mit Notiz und Verantwortlichem angelegt');
+  log('Punkt mit Beschreibung, Aufgabe und Verantwortlichem angelegt');
 
-  await lena.goto(BASE + '/aktionen?ansicht=themen');
-  await lena.getByRole('link', { name: /Schlüsselliste aktualisieren.*Offen.*Tim Teamer/ }).waitFor();
+  // Alte/gemeinsame Links auf /aktionen leiten weiter; unter Aktionen taucht der Punkt nicht auf
+  await lena.goto(`${BASE}/aktionen/${topicId}?tab=planung`);
+  await lena.waitForURL('**/sonstiges/' + topicId);
   await lena.goto(BASE + '/aktionen?ansicht=ideen');
-  await lena.getByRole('link', { name: 'Themen', exact: true }).waitFor();
-  assert((await lena.getByText('Schlüsselliste aktualisieren').count()) === 0, 'Thema taucht unter Ideen auf');
-  log('Thema steht unter Themen, nicht unter Ideen');
+  await lena.getByRole('link', { name: 'Ideen', exact: true }).waitFor();
+  await lena.waitForLoadState('networkidle');
+  assert((await lena.getByText('Schlüsselliste aktualisieren').count()) === 0, 'Punkt taucht unter Ideen auf');
 
-  // Neues Treffen: offenes Thema wird vorgeschlagen
+  // ---------------------------------------------------------------- Kanban-Board
+  await newTopic('Gruppenkasse einführen');
+  const column = (page, name) => page.getByRole('region', { name, exact: true });
+  const card = (page, col, title) => column(page, col).getByRole('listitem').filter({ hasText: title });
+  const titles = (page, col) => column(page, col).locator('[data-card] a').allInnerTexts();
+  const saved = (page) => page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/sonstiges'));
+  await lena.goto(BASE + '/sonstiges');
+  await card(lena, 'Offen', 'Schlüsselliste aktualisieren').getByText('0/1').waitFor();
+  await card(lena, 'Offen', 'Schlüsselliste aktualisieren').getByText('Tim Teamer').waitFor();
+  await Promise.all([saved(lena), card(lena, 'Offen', 'Gruppenkasse').dragTo(column(lena, 'In Arbeit'))]);
+  await lena.reload();
+  await card(lena, 'In Arbeit', 'Gruppenkasse einführen').waitFor();
+  // Vor eine andere Karte ziehen: Reihenfolge bleibt erhalten
+  await Promise.all([
+    saved(lena),
+    card(lena, 'Offen', 'Schlüsselliste').dragTo(card(lena, 'In Arbeit', 'Gruppenkasse'), { targetPosition: { x: 40, y: 4 } }),
+  ]);
+  await lena.reload();
+  await card(lena, 'In Arbeit', 'Schlüsselliste').waitFor();
+  assert((await titles(lena, 'In Arbeit')).join('|') === 'Schlüsselliste aktualisieren|Gruppenkasse einführen', 'Reihenfolge falsch: ' + (await titles(lena, 'In Arbeit')));
+  log('Karten zwischen Spalten und innerhalb der Reihenfolge gezogen');
+
+  // Mobil über das Pfeil-Menü
+  await tim.goto(BASE + '/einstellungen');
+  await tim.locator('main').getByRole('link', { name: /Sonstiges/ }).click();
+  await tim.waitForURL('**/sonstiges');
+  await Promise.all([saved(tim), tim.getByLabel('„Schlüsselliste aktualisieren“ verschieben').selectOption({ label: 'Offen' })]);
+  await tim.reload();
+  await card(tim, 'Offen', 'Schlüsselliste').waitFor();
+  log('Tim verschiebt mobil über das Menü');
+
+  // ---------------------------------------------------------------- Leiterrunde
   await lena.goto(BASE + '/leiterrunde');
   const form = lena.locator('form', { has: lena.locator('input[name=autoAgenda]') });
   await form.locator('input[name=title]').fill('Orga-Runde');
@@ -59,30 +99,26 @@ function assert(cond, msg) {
   await form.locator('button[type=submit]').click();
   await lena.waitForURL(/\/leiterrunde\/[0-9a-f-]{36}$/);
   const meetingUrl = lena.url();
-  await lena.getByRole('listitem').filter({ hasText: 'Schlüsselliste aktualisieren' }).getByText('Thema', { exact: true }).waitFor();
-  log('Agenda-Vorschlag enthält das offene Thema');
+  await lena.getByRole('listitem').filter({ hasText: 'Schlüsselliste aktualisieren' }).getByText('Sonstiges', { exact: true }).waitFor();
+  log('Agenda-Vorschlag enthält den offenen Punkt');
 
-  // Weiteres Thema von der Themenseite aus einplanen
-  await newTopic('Gruppenkasse einführen');
+  await newTopic('Vereinsheim streichen');
   const option = await lena.locator('select[name=meetingId] option', { hasText: 'Orga-Runde' }).getAttribute('value');
   await lena.selectOption('select[name=meetingId]', option);
   await lena.getByRole('button', { name: 'Auf die Agenda' }).click();
   await lena.getByRole('link', { name: /Orga-Runde/ }).waitFor();
-  log('Thema von der Themenseite aus eingeplant');
+  log('Punkt von seiner Seite aus eingeplant');
 
-  // Im Ablauf: nur Notizen, Thema dort abschließen
   await lena.goto(meetingUrl);
   await lena.getByRole('link', { name: /Schlüsselliste aktualisieren/ }).click();
   await lena.getByRole('heading', { name: /Schlüsselliste aktualisieren/ }).waitFor();
   await lena.getByText('Wer hat welchen Schlüssel?').waitFor();
-  assert((await lena.getByRole('navigation', { name: 'Bereiche' }).count()) === 0, 'Thema zeigt Aktions-Bereiche im Ablauf');
-  await lena.getByRole('button', { name: 'Thema abschließen' }).click();
+  assert((await lena.getByRole('navigation', { name: 'Bereiche' }).count()) === 0, 'Punkt zeigt Aktions-Bereiche im Ablauf');
+  await lena.getByRole('button', { name: 'Punkt abschließen' }).click();
   await lena.getByRole('button', { name: 'Wieder öffnen' }).waitFor();
-  await lena.goto(BASE + '/aktionen?ansicht=themen');
-  await lena.getByText('Erledigt (1)').waitFor();
-  await lena.goto(topicUrl + '/bearbeiten');
-  assert((await lena.locator('#status').inputValue()) === 'abgeschlossen', 'Status nicht gespeichert');
-  log('Thema im Ablauf besprochen und abgeschlossen');
+  await lena.goto(BASE + '/sonstiges');
+  await card(lena, 'Erledigt', 'Schlüsselliste aktualisieren').waitFor();
+  log('Punkt im Ablauf besprochen und abgeschlossen');
 
   // ---------------------------------------------------------------- Wiki
   await lena.goto(BASE + '/wiki');
@@ -126,6 +162,43 @@ function assert(cond, msg) {
   await lena.waitForURL('**/wiki');
   await lena.getByText('Noch keine Seiten').waitFor();
   log('Admin löscht die Wiki-Seite');
+
+  // ---------------------------------------------------------------- Inventar
+  await tim.goto(BASE + '/inventar');
+  await tim.getByText('Noch nichts im Inventar').waitFor();
+  const newItem = async (fields) => {
+    await tim.goto(BASE + '/inventar/neu');
+    for (const [k, v] of Object.entries(fields)) await tim.fill('#' + k, v);
+    await tim.getByRole('button', { name: 'Hinzufügen' }).click();
+    await tim.waitForURL('**/inventar');
+  };
+  await newItem({ name: 'Bierzeltgarnitur', quantity: '6', category: 'Möbel', location: 'Keller' });
+  await newItem({ name: 'Beamer', category: 'Technik', lentTo: 'KjG' });
+  await tim.getByRole('link', { name: /^6 Stück.*Bierzeltgarnitur.*Keller/ }).click();
+  await tim.waitForURL(/\/inventar\/[0-9a-f-]{36}$/);
+  // Next hält die vorige Seite versteckt im DOM, daher nur sichtbare Felder ansprechen
+  await tim.locator('#condition:visible').selectOption('reparatur');
+  await tim.locator('#quantity:visible').fill('5');
+  assert((await tim.getByRole('button', { name: 'Gegenstand löschen' }).count()) === 0, 'Tim darf Inventar löschen');
+  await tim.getByRole('button', { name: 'Speichern' }).click();
+  await tim.waitForURL('**/inventar');
+  await tim.getByRole('link', { name: /^5 Stück.*Muss repariert werden/ }).waitFor();
+  log('Inventar mobil angelegt und bearbeitet');
+
+  await lena.goto(BASE + '/inventar');
+  await lena.getByRole('link', { name: 'Ausgeliehen', exact: true }).click();
+  await lena.waitForURL('**/inventar?ansicht=ausgeliehen');
+  await lena.getByText('Bierzeltgarnitur').waitFor({ state: 'detached' });
+  await lena.getByText('Ausgeliehen an KjG').waitFor();
+  await lena.goto(BASE + '/inventar?suche=keller');
+  await lena.getByText('1 Treffer').waitFor();
+  await lena.getByRole('link', { name: /Bierzeltgarnitur/ }).click();
+  lena.once('dialog', (d) => d.accept());
+  await lena.getByRole('button', { name: 'Gegenstand löschen' }).click();
+  await lena.waitForURL('**/inventar');
+  await lena.getByRole('link', { name: /Beamer/ }).waitFor();
+  assert((await lena.getByText('Bierzeltgarnitur').count()) === 0, 'Gegenstand nicht gelöscht');
+  log('Filter, Suche und Löschen im Inventar');
 
   await b.close();
   console.log('PHASE 6 OK');

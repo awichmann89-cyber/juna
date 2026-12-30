@@ -180,8 +180,10 @@ export const actions = pgTable(
     orgId: uuid("org_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    /** thema = organisatorischer Punkt ohne Termin */
+    /** thema = organisatorischer Punkt ohne Termin, im UI „Sonstiges“ */
     kind: text("kind", { enum: ["aktion", "thema"] }).notNull().default("aktion"),
+    /** Reihenfolge in der Board-Spalte (nur kind = thema) */
+    boardPosition: integer("board_position").notNull().default(0),
     seriesId: uuid("series_id"),
     title: text("title").notNull(),
     status: actionStatus("status").notNull().default("geplant"),
@@ -404,6 +406,23 @@ export const wikiPages = pgTable("wiki_pages", {
   notesVersion: integer("notes_version").notNull().default(0),
   notesUpdatedAt: ts("notes_updated_at"),
   notesUpdatedBy: text("notes_updated_by"),
+  createdBy: text("created_by"),
+  updatedBy: text("updated_by"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+// --- Inventar ---------------------------------------------------------------
+export const inventoryItems = pgTable("inventory_items", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgId: uuid("org_id").notNull(),
+  name: text("name").notNull(),
+  category: text("category"),
+  quantity: integer("quantity").notNull().default(1),
+  location: text("location"),
+  condition: text("condition", { enum: ["gut", "reparatur", "defekt"] }).notNull().default("gut"),
+  lentTo: text("lent_to"),
+  note: text("note"),
   createdBy: text("created_by"),
   updatedBy: text("updated_by"),
   createdAt: ts("created_at").notNull().defaultNow(),

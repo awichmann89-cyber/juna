@@ -70,7 +70,7 @@ export function MeetingForm({
           <input type="checkbox" name="autoAgenda" defaultChecked className="mt-0.5 size-4 accent-[var(--color-primary)]" />
           <span>
             <span className="font-semibold">Agenda automatisch vorschlagen</span>
-            <span className="block text-muted">Feedback zu vergangenen Aktionen ohne Rückmeldung, anstehende Aktionen und offene Themen.</span>
+            <span className="block text-muted">Feedback zu vergangenen Aktionen ohne Rückmeldung, anstehende Aktionen und Offenes aus „Sonstiges“.</span>
           </span>
         </label>
       )}

@@ -190,7 +190,7 @@ export function PlannersForm({
   actionId: string;
   members: { id: string; name: string }[];
   selected: string[];
-  /** Thema statt Aktion: „Verantwortliche“ statt „Planungsteam“ */
+  /** Punkt unter „Sonstiges“ statt Aktion: „Verantwortliche“ statt „Planungsteam“ */
   topic?: boolean;
 }) {
   // „auto“: noch niemand gewählt – am Desktop steht die Auswahl offen, auf dem Handy erst nach „Festlegen“

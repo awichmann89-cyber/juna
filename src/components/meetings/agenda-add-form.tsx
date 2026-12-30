@@ -25,7 +25,7 @@ export function AgendaAddForm({
         {(
           [
             ["aktion", "Aktion"],
-            ["thema", "Thema"],
+            ["thema", "Sonstiges"],
             ["frei", "Freier Punkt"],
           ] as const
         ).map(([key, label]) => (
@@ -63,7 +63,7 @@ export function AgendaAddForm({
         </div>
       ) : mode === "thema" ? (
         topics.length ? (
-          <Field label="Thema" htmlFor={`agenda-topic-${meetingId}`}>
+          <Field label="Punkt aus „Sonstiges“" htmlFor={`agenda-topic-${meetingId}`}>
             <Select id={`agenda-topic-${meetingId}`} name="actionId" required>
               {topics.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -74,9 +74,9 @@ export function AgendaAddForm({
           </Field>
         ) : (
           <p className="text-sm text-muted">
-            Keine weiteren offenen Themen.{" "}
-            <Link href="/aktionen/themen/neu" className="font-semibold text-primary hover:underline">
-              Neues Thema
+            Keine weiteren offenen Punkte.{" "}
+            <Link href="/sonstiges/neu" className="font-semibold text-primary hover:underline">
+              Neuer Punkt
             </Link>
           </p>
         )
