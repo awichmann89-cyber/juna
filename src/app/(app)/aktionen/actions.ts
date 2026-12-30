@@ -142,7 +142,7 @@ export async function saveAction(_prev: ActionFormState, formData: FormData): Pr
 export async function deleteAction(formData: FormData) {
   const user = await requireOrgAdmin();
   const id = z.uuid().parse(formData.get("id"));
-  const keys = await withUser(user.id, async (tx) => {
+  const { keys, kind } = await withUser(user.id, async (tx) => {
     const files = await tx
       .select({ key: schema.actionFiles.storageKey })
       .from(schema.actionFiles)
@@ -150,15 +150,15 @@ export async function deleteAction(formData: FormData) {
     const deleted = await tx
       .delete(schema.actions)
       .where(and(eq(schema.actions.id, id), eq(schema.actions.orgId, user.org.id)))
-      .returning({ id: schema.actions.id });
-    return deleted.length ? files.map((f) => f.key) : [];
+      .returning({ kind: schema.actions.kind });
+    return { keys: deleted.length ? files.map((f) => f.key) : [], kind: deleted[0]?.kind };
   });
   // Dateien im Speicher erst nach erfolgreichem Löschen der Aktion entfernen
   await deleteFiles(keys).catch((e) => console.error("[aktionen:delete] Dateien nicht gelöscht", e));
   await deleteLiveRoom(user.org.id, "aktion", id);
   revalidatePath("/aktionen", "layout");
   revalidatePath("/uebersicht");
-  redirect("/aktionen");
+  redirect(kind === "thema" ? "/aktionen?ansicht=themen" : "/aktionen");
 }
 
 export type SaveNotesResult =

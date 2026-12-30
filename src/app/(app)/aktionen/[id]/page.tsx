@@ -33,6 +33,7 @@ import { liveblocksEnabled, roomIdFor } from "@/lib/liveblocks";
 import { FeedbackTab } from "@/components/planning/feedback-tab";
 import { LastTime } from "@/components/planning/last-time";
 import { ScheduleTab } from "@/components/planning/schedule-tab";
+import { TopicPage } from "@/components/topics/topic-page";
 import { TeamTab } from "@/components/planning/team-tab";
 import {
   actionFeedback,
@@ -125,6 +126,9 @@ async function ActionPage({
   const validId = /^[0-9a-f-]{36}$/i.test(id);
   const [action, counts] = await Promise.all([getAction(user, id), validId ? planningCounts(user, id) : null]);
   if (!action || !counts) notFound();
+  if (action.kind === "thema") {
+    return <TopicPage user={user} topic={action} tab={sp.tab === "dateien" ? "dateien" : "planung"} counts={counts} />;
+  }
   const requested = typeof sp.tab === "string" ? (tabAliases[sp.tab] ?? sp.tab) : undefined;
   const tab: TabKey = tabs.some((t) => t.key === requested) ? (requested as TabKey) : "zeitplan";
   const activeTab = tabs.find((t) => t.key === tab)!;

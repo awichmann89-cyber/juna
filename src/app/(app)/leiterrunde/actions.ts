@@ -225,10 +225,11 @@ export async function addAgendaItem(_prev: MeetingFormState, formData: FormData)
     });
   } catch (e) {
     const code = (e as { cause?: { code?: string } }).cause?.code;
-    if (code === "23505") return { error: "Diese Aktion steht schon auf der Agenda." };
+    if (code === "23505") return { error: "Dieser Punkt steht schon auf der Agenda." };
     throw e;
   }
   refresh(meetingId);
+  revalidatePath("/aktionen", "layout"); // Themen zeigen, wo sie eingeplant sind
   return { ok: "Zur Agenda hinzugefügt." };
 }
 

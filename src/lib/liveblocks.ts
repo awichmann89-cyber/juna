@@ -15,10 +15,10 @@ export function liveblocks() {
 }
 
 /** Raum-IDs enthalten immer die Organisation – der Auth-Endpunkt prüft beides. */
-export type RoomTarget = { kind: "aktion" | "treffen"; id: string };
+export type RoomTarget = { kind: "aktion" | "treffen" | "wiki"; id: string };
 
 export function parseRoomId(room: string): { orgId: string; target: RoomTarget } | null {
-  const m = /^([0-9a-f-]{36}):(aktion|treffen):([0-9a-f-]{36})$/i.exec(room);
+  const m = /^([0-9a-f-]{36}):(aktion|treffen|wiki):([0-9a-f-]{36})$/i.exec(room);
   if (!m) return null;
   return { orgId: m[1]!.toLowerCase(), target: { kind: m[2] as RoomTarget["kind"], id: m[3]!.toLowerCase() } };
 }
@@ -34,7 +34,7 @@ export function roomIdFor(orgId: string, kind: RoomTarget["kind"], id: string) {
   return `${orgId}:${kind}:${id}`;
 }
 
-/** Raum nach dem Löschen einer Aktion/eines Treffens entfernen (best effort) */
+/** Raum nach dem Löschen einer Aktion, eines Treffens oder einer Wiki-Seite entfernen (best effort) */
 export async function deleteLiveRoom(orgId: string, kind: RoomTarget["kind"], id: string) {
   if (!liveblocksEnabled()) return;
   await liveblocks()

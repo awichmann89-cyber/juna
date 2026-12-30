@@ -213,7 +213,7 @@ export function TaskBlocksProvider({ editor, config, children }: { editor: AnyEd
 
       {others.length > 0 && (
         <section className="-mx-2.5 -mb-2.5 mt-2 rounded-2xl border border-border bg-surface-2/60 p-2.5 sm:mx-0 sm:mb-0 sm:mt-4 sm:p-3" aria-label="Weitere Aufgaben">
-          <h3 className="mb-2 px-1 text-sm font-bold sm:mb-1">Weitere Aufgaben dieser Aktion</h3>
+          <h3 className="mb-2 px-1 text-sm font-bold sm:mb-1">Weitere Aufgaben</h3>
           <p className="mb-2 hidden px-1 text-xs text-muted sm:block">
             Stehen noch nicht in der Planung (z. B. übernommen oder aus „Aus dem letzten Mal“). Mit „Einfügen“ ans Ende setzen oder per
             „/Aufgabe“ an eine bestimmte Stelle.

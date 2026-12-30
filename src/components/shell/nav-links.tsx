@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, ListChecks, Settings, ShieldCheck, Users, Menu } from "lucide-react";
+import { BookOpen, CalendarDays, LayoutDashboard, ListChecks, Settings, ShieldCheck, Users, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavKey } from "./nav-items";
 
@@ -11,6 +11,7 @@ const icons: Record<NavKey, typeof CalendarDays> = {
   aktionen: CalendarDays,
   aufgaben: ListChecks,
   leiterrunde: Users,
+  wiki: BookOpen,
   einstellungen: Settings,
   admin: ShieldCheck,
 };
@@ -55,7 +56,8 @@ export function BottomNav({ items }: { items: NavItem[] }) {
       <ul className="mx-auto flex max-w-lg">
         {items.map((item) => {
           const Icon = item.key === "einstellungen" ? Menu : icons[item.key];
-          const active = isActive(pathname, item.href);
+          // Das Wiki liegt mobil unter „Mehr“
+          const active = isActive(pathname, item.href) || (item.key === "einstellungen" && isActive(pathname, "/wiki"));
           return (
             <li key={item.key} className="flex-1">
               <Link

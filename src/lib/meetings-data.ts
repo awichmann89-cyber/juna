@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, desc, eq, gte, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { schema, withUser, type Tx } from "@/db";
-import type { ActionStatus, AgendaKind, AttendanceStatus, MeetingStatus, MeetingType, SeriesColor } from "@/db/schema";
+import type { ActionKind, ActionStatus, AgendaKind, AttendanceStatus, MeetingStatus, MeetingType, SeriesColor } from "@/db/schema";
 import type { OrgUser } from "@/lib/auth";
 import { addDays } from "@/lib/planning";
 
@@ -102,6 +102,7 @@ export type AgendaItem = {
   done: boolean;
   title: string | null;
   actionId: string | null;
+  actionKind: ActionKind | null;
   actionTitle: string | null;
   actionDate: string | null;
   actionEndDate: string | null;
@@ -123,6 +124,7 @@ export async function meetingAgenda(user: OrgUser, meetingId: string): Promise<A
         done: schema.meetingAgenda.done,
         title: schema.meetingAgenda.title,
         actionId: schema.meetingAgenda.actionId,
+        actionKind: a.kind,
         actionTitle: a.title,
         actionDate: a.date,
         actionEndDate: a.endDate,
@@ -150,14 +152,20 @@ export async function meetingAttendance(user: OrgUser, meetingId: string) {
   return new Map(rows.map((r) => [r.userId, r.status]));
 }
 
-/** Aktionen, die als Agendapunkt hinzugefügt werden können (kommende, letzte 3 Monate, Ideen) */
+/** Aktionen, die als Agendapunkt hinzugefügt werden können (kommende, letzte 3 Monate, Ideen, nicht erledigte Themen) */
 export async function agendaCandidates(user: OrgUser, meetingDate: string) {
   const a = schema.actions;
   return withUser(user.id, (tx) =>
     tx
-      .select({ id: a.id, title: a.title, date: a.date })
+      .select({ id: a.id, kind: a.kind, title: a.title, date: a.date })
       .from(a)
-      .where(and(eq(a.orgId, user.org.id), or(isNull(a.date), gte(a.date, addDays(meetingDate, -90)))))
+      .where(
+        and(
+          eq(a.orgId, user.org.id),
+          or(eq(a.kind, "aktion"), ne(a.status, "abgeschlossen")),
+          or(isNull(a.date), gte(a.date, addDays(meetingDate, -90))),
+        ),
+      )
       .orderBy(sql`${a.date} asc nulls last`, asc(a.title)),
   );
 }
@@ -166,6 +174,7 @@ export async function agendaCandidates(user: OrgUser, meetingDate: string) {
  * Agenda-Vorschlag:
  * - Feedback: vergangene Aktionen der letzten 90 Tage (nicht Idee) ohne Feedback
  * - Planung: Monatstreffen → nächste 8 Wochen; Jahresplanung → nächste 12 Monate + Ideen ohne Termin
+ * - Themen: alle offenen und in Arbeit (nicht zurückgestellt oder erledigt)
  */
 export async function suggestAgenda(tx: Tx, orgId: string, type: MeetingType, date: string) {
   const a = schema.actions;
@@ -189,14 +198,21 @@ export async function suggestAgenda(tx: Tx, orgId: string, type: MeetingType, da
     .where(
       and(
         eq(a.orgId, orgId),
+        eq(a.kind, "aktion"),
         type === "jahresplanung"
           ? or(and(gte(a.date, date), lte(a.date, horizon)), isNull(a.date))
           : and(gte(sql`coalesce(${a.endDate}, ${a.date})`, date), lte(a.date, horizon)),
       ),
     )
     .orderBy(sql`${a.date} asc nulls last`, asc(a.title));
+  const topics = await tx
+    .select({ id: a.id })
+    .from(a)
+    .where(and(eq(a.orgId, orgId), eq(a.kind, "thema"), inArray(a.status, ["geplant", "in_planung"])))
+    .orderBy(asc(a.createdAt));
   return [
     ...feedback.map((r) => ({ actionId: r.id, kind: "feedback" as const })),
     ...planning.map((r) => ({ actionId: r.id, kind: "planung" as const })),
+    ...topics.map((r) => ({ actionId: r.id, kind: "planung" as const })),
   ];
 }

@@ -17,7 +17,8 @@ import {
 import { agendaItemAction } from "@/app/(app)/leiterrunde/actions";
 import { SeriesDot, StatusBadge } from "@/components/actions/action-bits";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
-import { agendaItemDate, agendaItemLabel } from "@/components/meetings/agenda-list";
+import { TopicStatusButton } from "@/components/topics/topic-status-button";
+import { agendaBadge, agendaItemDate, agendaItemLabel } from "@/components/meetings/agenda-list";
 import { AutoRefresh } from "@/components/meetings/auto-refresh";
 import { BackLink } from "@/components/ui/back-link";
 import { PageSkeleton } from "@/components/page-skeleton";
@@ -34,7 +35,7 @@ import { formatActionDate, formatActionTime, todayIso } from "@/lib/action-forma
 import { getAction } from "@/lib/actions-data";
 import { requireOrgUser } from "@/lib/auth";
 import { liveblocksEnabled, roomIdFor } from "@/lib/liveblocks";
-import { agendaKindLabels, getMeeting, meetingAgenda } from "@/lib/meetings-data";
+import { getMeeting, meetingAgenda } from "@/lib/meetings-data";
 import { actionFeedback, actionTasks, getPlanning, orgMembers, planningCounts } from "@/lib/planning-data";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +82,9 @@ async function Walkthrough({
   const href = (punkt: number, bereich?: string) => `${base}/ablauf?punkt=${punkt}${bereich ? `&bereich=${bereich}` : ""}`;
   const defaultArea: AreaKey = item.kind === "feedback" ? "feedback" : "team";
   const bereich = sp.bereich === "aufgaben" || sp.bereich === "notizen" ? "planung" : sp.bereich;
-  const area: AreaKey = areas.some((a) => a.key === bereich) ? (bereich as AreaKey) : defaultArea;
+  const topic = item.actionKind === "thema";
+  // Themen haben nur Notizen und Aufgaben
+  const area: AreaKey = topic ? "planung" : areas.some((a) => a.key === bereich) ? (bereich as AreaKey) : defaultArea;
   const isLast = index === agenda.length - 1;
   const nextHref = isLast ? base : href(index + 2);
 
@@ -182,28 +185,31 @@ async function Walkthrough({
               <span>
                 Punkt {index + 1} von {agenda.length}
               </span>
-              <Badge tone={item.kind === "feedback" ? "warning" : item.kind === "planung" ? "primary" : "neutral"}>{agendaKindLabels[item.kind]}</Badge>
+              <Badge tone={item.kind === "feedback" ? "warning" : item.kind === "planung" ? "primary" : "neutral"}>{agendaBadge(item)}</Badge>
               {item.done && <Badge tone="success">Erledigt</Badge>}
             </div>
             <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-extrabold tracking-tight md:text-3xl">
-              {item.actionId && <SeriesDot color={item.seriesColor} className="size-3" />}
+              {item.actionId && !topic && <SeriesDot color={item.seriesColor} className="size-3" />}
               {agendaItemLabel(item)}
-              {action && <StatusBadge status={action.status} />}
+              {action && <StatusBadge status={action.status} kind={action.kind} />}
             </h1>
             {action && (
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarClock className="size-4" aria-hidden /> {formatActionDate(action)}
-                  {action.date && `, ${formatActionTime(action)}`}
-                </span>
+                {!topic && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarClock className="size-4" aria-hidden /> {formatActionDate(action)}
+                    {action.date && `, ${formatActionTime(action)}`}
+                  </span>
+                )}
                 {action.location && (
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="size-4" aria-hidden /> {action.location}
                   </span>
                 )}
                 <Link href={`/aktionen/${action.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-                  Aktion öffnen <ExternalLink className="size-3.5" aria-hidden />
+                  {topic ? "Thema öffnen" : "Aktion öffnen"} <ExternalLink className="size-3.5" aria-hidden />
                 </Link>
+                {topic && <TopicStatusButton id={action.id} status={action.status} />}
               </div>
             )}
             {!item.actionId && <p className="mt-1 text-muted">Freier Agendapunkt – Ergebnisse direkt ins Protokoll schreiben.</p>}
@@ -212,7 +218,7 @@ async function Walkthrough({
 
           {action && (
             <div>
-              <InstantNav
+              {!topic && <InstantNav
                 label="Bereiche"
                 active={area}
                 className={tabNavClass}
@@ -227,7 +233,7 @@ async function Walkthrough({
                     </>
                   ),
                 }))}
-              />
+              />}
               <div className={pendingContentClass}>{content}</div>
             </div>
           )}

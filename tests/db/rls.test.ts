@@ -429,6 +429,48 @@ describe.skipIf(!url)("RLS / Mandantentrennung", () => {
 
   // --- Phase 4: Treffen & Dateien -----------------------------------------
   // Hinweis: asUser() rollt zurück – dauerhafte Fixtures daher als Owner anlegen.
+  it("Themen: ohne Termin und Reihe; Art nachträglich nicht änderbar", async () => {
+    await asUser(ids.memberA, async (c) => {
+      const { rows } = await c.query(
+        `insert into public.actions (org_id, title, kind) values ($1, 'Schlüsselliste', 'thema') returning status, date`,
+        [ids.orgA],
+      );
+      expect(rows[0]).toMatchObject({ status: "geplant", date: null });
+    });
+    await asUser(ids.memberA, async (c) => {
+      await expect(
+        c.query(`insert into public.actions (org_id, title, kind, date) values ($1, 'Mit Datum', 'thema', '2027-01-01')`, [ids.orgA]),
+      ).rejects.toThrow(/actions_topic_shape/);
+    });
+    await asUser(ids.memberA, async (c) => {
+      await expectDenied(c.query(`update public.actions set kind = 'thema' where id = $1`, [actionA]));
+    });
+  });
+
+  it("Wiki: nur die eigene Organisation; alle schreiben, löschen nur Admins", async () => {
+    const pageA = "aaaaaaaa-5555-0000-0000-000000000001";
+    await db.query(`insert into public.wiki_pages (id, org_id, title, category) values ($1, $2, 'Schlüssel', 'Räume')`, [pageA, ids.orgA]);
+    try {
+      expect(await asUser(ids.memberB, async (c) => (await c.query(`select id from public.wiki_pages`)).rows)).toEqual([]);
+      const foreign = await asUser(ids.memberB, async (c) => (await c.query(`update public.wiki_pages set title = 'Gekapert' where id = $1`, [pageA])).rowCount);
+      expect(foreign).toBe(0);
+      await asUser(ids.memberB, async (c) => {
+        await expectDenied(c.query(`insert into public.wiki_pages (org_id, title) values ($1, 'Eingeschleust')`, [ids.orgA]));
+      });
+      await asUser(ids.memberA, async (c) => {
+        const { rows } = await c.query(`update public.wiki_pages set title = 'Schlüssel neu' where id = $1 returning updated_by`, [pageA]);
+        expect(rows).toEqual([{ updated_by: ids.memberA }]);
+        await expectDenied(c.query(`update public.wiki_pages set org_id = $2 where id = $1`, [pageA, ids.orgB]));
+      });
+      expect(await asUser(ids.deactivatedA, async (c) => (await c.query(`select id from public.wiki_pages`)).rows)).toEqual([]);
+      const byMember = await asUser(ids.memberA, async (c) => (await c.query(`delete from public.wiki_pages where id = $1`, [pageA])).rowCount);
+      const byAdmin = await asUser(ids.adminA, async (c) => (await c.query(`delete from public.wiki_pages where id = $1`, [pageA])).rowCount);
+      expect([byMember, byAdmin]).toEqual([0, 1]);
+    } finally {
+      await db.query(`delete from public.wiki_pages where id = $1`, [pageA]);
+    }
+  });
+
   it("Treffen, Agenda, Anwesenheit nur in der eigenen Organisation; Löschen nur Admins", async () => {
     const actA = "aaaaaaaa-4444-0000-0000-000000000001";
     const meetingId = "aaaaaaaa-4444-1111-0000-000000000001";

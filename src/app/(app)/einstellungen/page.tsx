@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, LogOut, ShieldCheck, Users } from "lucide-react";
+import { BookOpen, ChevronRight, LogOut, ShieldCheck, Users } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -60,6 +60,14 @@ async function Settings() {
   const reminderTime = String(profile?.reminderTime ?? "18:00").slice(0, 5);
 
   return (
+    <>
+    {user.org && (
+      <Card className="mb-4 md:hidden">
+        <CardContent className="p-2">
+          <LinkRow href="/wiki" icon={<BookOpen className="size-5" aria-hidden />} title="Wiki" text="Wissen, Abläufe und Ansprechpersonen" />
+        </CardContent>
+      </Card>
+    )}
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <div className="flex flex-col gap-4">
         <Card>
@@ -123,6 +131,7 @@ async function Settings() {
         </form>
       </div>
     </div>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { addAgendaItem, type MeetingFormState } from "@/app/(app)/leiterrunde/actions";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -9,12 +10,14 @@ import { cn } from "@/lib/utils";
 export function AgendaAddForm({
   meetingId,
   candidates,
+  topics,
 }: {
   meetingId: string;
   candidates: { id: string; label: string }[];
+  topics: { id: string; label: string }[];
 }) {
   const [state, action] = useActionState<MeetingFormState, FormData>(addAgendaItem, {});
-  const [mode, setMode] = useState<"aktion" | "frei">(candidates.length ? "aktion" : "frei");
+  const [mode, setMode] = useState<"aktion" | "thema" | "frei">(candidates.length ? "aktion" : topics.length ? "thema" : "frei");
   return (
     <form action={action} className="flex flex-col gap-3" key={state.ok ?? state.error ?? ""}>
       <input type="hidden" name="meetingId" value={meetingId} />
@@ -22,6 +25,7 @@ export function AgendaAddForm({
         {(
           [
             ["aktion", "Aktion"],
+            ["thema", "Thema"],
             ["frei", "Freier Punkt"],
           ] as const
         ).map(([key, label]) => (
@@ -57,6 +61,25 @@ export function AgendaAddForm({
             </Select>
           </Field>
         </div>
+      ) : mode === "thema" ? (
+        topics.length ? (
+          <Field label="Thema" htmlFor={`agenda-topic-${meetingId}`}>
+            <Select id={`agenda-topic-${meetingId}`} name="actionId" required>
+              {topics.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ) : (
+          <p className="text-sm text-muted">
+            Keine weiteren offenen Themen.{" "}
+            <Link href="/aktionen/themen/neu" className="font-semibold text-primary hover:underline">
+              Neues Thema
+            </Link>
+          </p>
+        )
       ) : (
         <Field label="Titel" htmlFor={`agenda-title-${meetingId}`}>
           <Input id={`agenda-title-${meetingId}`} name="title" required maxLength={160} placeholder="z. B. Kassenstand, Termine, Sonstiges" />
@@ -64,7 +87,7 @@ export function AgendaAddForm({
       )}
       {state.error && <p className="text-sm text-danger">{state.error}</p>}
       {state.ok && <p className="text-sm font-semibold text-success">{state.ok}</p>}
-      <div>
+      <div className={cn(((mode === "thema" && !topics.length) || (mode === "aktion" && !candidates.length)) && "hidden")}>
         <SubmitButton size="sm" pendingText="Fügt hinzu …">
           Hinzufügen
         </SubmitButton>

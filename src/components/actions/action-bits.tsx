@@ -8,14 +8,14 @@ import {
   formatMonthYear,
   parseIsoDate,
   seriesColorClass,
-  statusLabels,
-  statusTone,
 } from "@/lib/action-format";
-import type { ActionStatus, SeriesColor } from "@/db/schema";
+import { statusDisplay } from "@/lib/topics";
+import type { ActionKind, ActionStatus, SeriesColor } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
-export function StatusBadge({ status }: { status: ActionStatus }) {
-  return <Badge tone={statusTone[status]} className="shrink-0 whitespace-nowrap tracking-normal">{statusLabels[status]}</Badge>;
+export function StatusBadge({ status, kind }: { status: ActionStatus; kind?: ActionKind }) {
+  const { label, tone } = statusDisplay(status, kind);
+  return <Badge tone={tone} className="shrink-0 whitespace-nowrap tracking-normal">{label}</Badge>;
 }
 
 export function SeriesDot({ color, className }: { color: SeriesColor | null; className?: string }) {

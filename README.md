@@ -58,9 +58,16 @@ Der vollständige Projektplan liegt im claude.ai-Projekt „juna“ (`projektpla
 
 - Reihenfolge: **Zeitplan** (Start-Tab) · **Team** · **Planung** · **Feedback** · **Dateien** (· Historie unter 1536 px Breite)
 - **Planung** (vorher „Notizen“) enthält Aufgaben direkt im Text: „/Aufgabe“ im Editor öffnet einen Dialog (Titel, Deadline relativ/fest, Zuständige); der Block zeigt Status, Deadline und Zuständige und lässt sich abhaken oder bearbeiten
-- Der Block speichert nur die Aufgaben-ID – es sind dieselben Aufgaben wie in „Meine Aufgaben“ und im Kalender. Block löschen löscht die Aufgabe nicht; Aufgaben ohne Block stehen unter „Weitere Aufgaben dieser Aktion“ (mit „Einfügen“)
+- Der Block speichert nur die Aufgaben-ID – es sind dieselben Aufgaben wie in „Meine Aufgaben“ und im Kalender. Block löschen löscht die Aufgabe nicht; Aufgaben ohne Block stehen unter „Weitere Aufgaben“ (mit „Einfügen“)
 - „Von früherer Durchführung übernehmen“ biegt Aufgaben-Blöcke auf die neu angelegten Aufgaben um (ohne übernommene Aufgaben werden es Checklisten-Punkte)
 - Alte Links `?tab=notizen` und `?tab=aufgaben` führen zur Planung
+
+## Themen und Wiki
+
+- **Themen** (`/aktionen?ansicht=themen`): organisatorische Punkte ohne Termin mit Notizen, Aufgaben (feste Deadline), Verantwortlichen und Dateien; Status Offen / In Arbeit / Zurückgestellt / Erledigt
+  - Technisch eine Aktion mit `kind = 'thema'` (ohne Datum, Zeiten und Reihe). Die Art steht beim Anlegen fest; Ideen, Kalender und Übersicht zeigen nur `kind = 'aktion'`
+  - Auf die Agenda einer Leiterrunde setzen: auf der Themenseite oder beim Treffen („Punkt hinzufügen“ → Thema). Der Agenda-Vorschlag enthält alle offenen Themen und die in Arbeit
+- **Wiki** (`/wiki`, mobil unter „Mehr“): Seiten mit optionaler Kategorie, Suche in Titel, Kategorie und Text, derselbe Editor wie bei Aktionen (inkl. Echtzeit). Alle Mitglieder schreiben, löschen dürfen nur Admins
 
 ## Einrichtung
 
@@ -158,6 +165,7 @@ E2E_BASE_URL=http://localhost:3000 E2E_MAIL_LOG=/tmp/juna.log node tests/e2e/pha
 E2E_BASE_URL=http://localhost:3000 E2E_MAIL_LOG=/tmp/juna.log node tests/e2e/phase3.mjs   # danach, gleiche DB
 DATABASE_URL=... E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase4.mjs   # Server mit JUNA_LOCAL_STORAGE_DIR starten
 E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase5.mjs
+E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase6.mjs
 ```
 
 ## Sicherheitsprinzipien

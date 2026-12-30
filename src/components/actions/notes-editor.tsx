@@ -14,6 +14,7 @@ import { BlockNoteView, type Theme } from "@blocknote/mantine";
 import { CircleAlert, Check, LoaderCircle } from "lucide-react";
 import { TaskBlock } from "./task-blocks";
 import { saveNotes } from "@/app/(app)/aktionen/actions";
+import { saveWikiNotes } from "@/app/(app)/wiki/actions";
 import { saveMeetingNotes } from "@/app/(app)/leiterrunde/actions";
 import { TaskBlocksProvider, taskSlashItem, useTaskBlocks, type TaskConfig } from "./task-blocks";
 
@@ -78,6 +79,8 @@ export type NotesEditorProps = {
   actionId?: string;
   /** Statt einer Aktion das Protokoll eines Treffens bearbeiten */
   meetingId?: string;
+  /** … oder eine Wiki-Seite */
+  wikiPageId?: string;
   placeholder?: string;
   initialBlocks: unknown[] | null;
   initialVersion: number;
@@ -138,6 +141,7 @@ export function EditorWithAutosave({
   editor,
   actionId,
   meetingId,
+  wikiPageId,
   initialVersion,
   lastSavedLabel,
   live,
@@ -177,9 +181,11 @@ export function EditorWithAutosave({
         pending.current = false;
         setState({ kind: "saving" });
         const expected = live ? -1 : version.current;
-        const result = await (meetingId
-          ? saveMeetingNotes(meetingId, editor.document, expected)
-          : saveNotes(actionId!, editor.document, expected)
+        const result = await (wikiPageId
+          ? saveWikiNotes(wikiPageId, editor.document, expected)
+          : meetingId
+            ? saveMeetingNotes(meetingId, editor.document, expected)
+            : saveNotes(actionId!, editor.document, expected)
         ).catch(() => ({
           ok: false as const,
           reason: "error" as const,
@@ -202,7 +208,7 @@ export function EditorWithAutosave({
     } finally {
       inFlight.current = false;
     }
-  }, [actionId, meetingId, editor, live]);
+  }, [actionId, meetingId, wikiPageId, editor, live]);
 
   useEffect(() => {
     retryRef.current = () => void flush();

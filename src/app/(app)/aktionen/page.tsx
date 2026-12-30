@@ -12,15 +12,18 @@ import { Segmented } from "@/components/ui/segmented";
 import { formatMonthYear, monthGrid, shiftMonth, todayIso } from "@/lib/action-format";
 import { listActions, listActionsInRange, seriesOptions, type ActionView } from "@/lib/actions-data";
 import { requireOrgUser } from "@/lib/auth";
+import { TopicList } from "@/components/topics/topic-list";
+import { listTopics } from "@/lib/topics-data";
 
 export const metadata: Metadata = { title: "Aktionen" };
 
-type View = ActionView | "kalender";
+type View = ActionView | "kalender" | "themen";
 const views: { key: View; label: string }[] = [
   { key: "kommend", label: "Kommend" },
   { key: "kalender", label: "Kalender" },
   { key: "vergangen", label: "Vergangen" },
   { key: "ideen", label: "Ideen" },
+  { key: "themen", label: "Themen" },
 ];
 
 function href(params: Record<string, string | undefined>) {
@@ -42,7 +45,9 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/aktionen">[
   const base = { ansicht: view === "kommend" ? undefined : view, reihe, monat: view === "kalender" && month !== today.slice(0, 7) ? month : undefined };
 
   let content: React.ReactNode;
-  if (view === "kalender") {
+  if (view === "themen") {
+    content = <TopicList topics={await listTopics(user)} />;
+  } else if (view === "kalender") {
     const grid = monthGrid(month);
     const actions = (await listActionsInRange(user, grid[0]![0]!, grid.at(-1)![6]!)).filter((a) => !reihe || a.seriesId === reihe);
     const inMonth = actions.filter((a) => a.date && (a.endDate ?? a.date) >= `${month}-01` && a.date <= `${month}-31`);
@@ -104,7 +109,7 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/aktionen">[
           active={view}
           items={views.map((v) => ({ key: v.key, label: v.label, href: href({ ...base, ansicht: v.key === "kommend" ? undefined : v.key, monat: undefined }) }))}
         />
-        {series.filter((s) => !s.archived || s.id === reihe).length > 0 && (
+        {view !== "themen" && series.filter((s) => !s.archived || s.id === reihe).length > 0 && (
           <InstantNav
             label="Nach Reihe filtern"
             current="true"

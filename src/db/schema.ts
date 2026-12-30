@@ -180,6 +180,8 @@ export const actions = pgTable(
     orgId: uuid("org_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    /** thema = organisatorischer Punkt ohne Termin */
+    kind: text("kind", { enum: ["aktion", "thema"] }).notNull().default("aktion"),
     seriesId: uuid("series_id"),
     title: text("title").notNull(),
     status: actionStatus("status").notNull().default("geplant"),
@@ -391,6 +393,23 @@ export const actionFiles = pgTable("action_files", {
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 
+// --- Wiki -------------------------------------------------------------------
+export const wikiPages = pgTable("wiki_pages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgId: uuid("org_id").notNull(),
+  title: text("title").notNull(),
+  category: text("category"),
+  notes: jsonb("notes").$type<unknown[]>(),
+  notesText: text("notes_text").notNull().default(""),
+  notesVersion: integer("notes_version").notNull().default(0),
+  notesUpdatedAt: ts("notes_updated_at"),
+  notesUpdatedBy: text("notes_updated_by"),
+  createdBy: text("created_by"),
+  updatedBy: text("updated_by"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
 export const calendarFeeds = pgTable("calendar_feeds", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   orgId: uuid("org_id").notNull(),
@@ -408,6 +427,7 @@ export type ParticipationStatus = (typeof participationStatus.enumValues)[number
 export type FeedbackKind = (typeof feedbackKind.enumValues)[number];
 export type TaskStatus = (typeof taskStatus.enumValues)[number];
 
+export type ActionKind = (typeof actions.$inferSelect)["kind"];
 export type ActionStatus = (typeof actionStatus.enumValues)[number];
 export type SeriesColor = (typeof seriesColors)[number];
 

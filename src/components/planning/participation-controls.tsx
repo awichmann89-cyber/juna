@@ -185,10 +185,13 @@ export function PlannersForm({
   actionId,
   members,
   selected,
+  topic,
 }: {
   actionId: string;
   members: { id: string; name: string }[];
   selected: string[];
+  /** Thema statt Aktion: „Verantwortliche“ statt „Planungsteam“ */
+  topic?: boolean;
 }) {
   // „auto“: noch niemand gewählt – am Desktop steht die Auswahl offen, auf dem Handy erst nach „Festlegen“
   const [open, setOpen] = useState<boolean | "auto">(selected.length === 0 ? "auto" : false);
@@ -210,7 +213,7 @@ export function PlannersForm({
         <button type="button" onClick={() => setOpen(true)} className="tap-area text-sm font-semibold text-primary hover:underline">
           {names.length ? "Ändern" : "Festlegen"}
         </button>
-        {state.ok && <span className="text-xs font-semibold text-success">{state.ok}</span>}
+        {state.ok && <span className="text-xs font-semibold text-success">{topic ? "Gespeichert." : state.ok}</span>}
       </div>
   );
   if (!open) return summary;
@@ -230,7 +233,7 @@ export function PlannersForm({
         ))}
       </div>
       <SubmitButton size="sm" className="self-start" pendingText="Speichern …">
-        Planungsteam speichern
+        {topic ? "Verantwortliche speichern" : "Planungsteam speichern"}
       </SubmitButton>
     </form>
     </>

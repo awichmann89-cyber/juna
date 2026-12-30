@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, count, desc, eq, gte, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { schema, withUser } from "@/db";
-import type { ActionStatus, SeriesColor } from "@/db/schema";
+import type { ActionKind, ActionStatus, SeriesColor } from "@/db/schema";
 import type { OrgUser } from "@/lib/auth";
 
 const a = schema.actions;
@@ -10,6 +10,7 @@ const s = schema.actionSeries;
 /** Felder für Listen/Kalender (ohne Notizen-JSON) */
 const listFields = {
   id: a.id,
+  kind: a.kind,
   title: a.title,
   status: a.status,
   date: a.date,
@@ -24,6 +25,7 @@ const listFields = {
 
 export type ActionListItem = {
   id: string;
+  kind: ActionKind;
   title: string;
   status: ActionStatus;
   date: string | null;
@@ -43,7 +45,8 @@ export async function listActions(
   opts: { view: ActionView; today: string; seriesId?: string; limit?: number },
 ): Promise<ActionListItem[]> {
   return withUser(user.id, async (tx) => {
-    const conds = [eq(a.orgId, user.org.id)];
+    // Themen haben eine eigene Liste (topics-data)
+    const conds = [eq(a.orgId, user.org.id), eq(a.kind, "aktion")];
     if (opts.seriesId) conds.push(eq(a.seriesId, opts.seriesId));
     if (opts.view === "ideen") conds.push(isNull(a.date));
     // Mehrtägige Aktionen gelten bis zum Enddatum als „kommend“
@@ -89,7 +92,7 @@ export async function countIdeas(user: OrgUser) {
     const [row] = await tx
       .select({ n: count() })
       .from(a)
-      .where(and(eq(a.orgId, user.org.id), isNull(a.date)));
+      .where(and(eq(a.orgId, user.org.id), eq(a.kind, "aktion"), isNull(a.date)));
     return row?.n ?? 0;
   });
 }

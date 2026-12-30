@@ -130,7 +130,7 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               {agenda.length === 0 ? (
-                <EmptyState title="Noch keine Agendapunkte">Füge Aktionen oder freie Punkte hinzu.</EmptyState>
+                <EmptyState title="Noch keine Agendapunkte">Füge Aktionen, Themen oder freie Punkte hinzu.</EmptyState>
               ) : (
                 <AgendaList meetingId={meeting.id} items={agenda} editable={!closed} />
               )}
@@ -144,8 +144,9 @@ async function MeetingDetail({ params }: { params: PageProps<"/leiterrunde/[id]"
                     <AgendaAddForm
                       meetingId={meeting.id}
                       candidates={candidates
-                        .filter((c) => !onAgenda.has(c.id))
+                        .filter((c) => c.kind === "aktion" && !onAgenda.has(c.id))
                         .map((c) => ({ id: c.id, label: `${c.title} · ${c.date ? shortFmt.format(parseIsoDate(c.date)) : "Idee"}` }))}
+                      topics={candidates.filter((c) => c.kind === "thema" && !onAgenda.has(c.id)).map((c) => ({ id: c.id, label: c.title }))}
                     />
                   </div>
                 </details>

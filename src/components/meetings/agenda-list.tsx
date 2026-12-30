@@ -11,8 +11,13 @@ export function agendaItemLabel(item: AgendaItem) {
 }
 
 export function agendaItemDate(item: AgendaItem) {
-  if (!item.actionId) return null;
+  if (!item.actionId || item.actionKind === "thema") return null;
   return formatActionDate({ date: item.actionDate, endDate: item.actionEndDate }, "short");
+}
+
+/** Themen heißen auf der Agenda „Thema“ statt „Planung“ */
+export function agendaBadge(item: AgendaItem) {
+  return item.actionKind === "thema" ? "Thema" : agendaKindLabels[item.kind];
 }
 
 const kindTone = { feedback: "warning", planung: "primary", sonstiges: "neutral" } as const;
@@ -25,12 +30,12 @@ export function AgendaList({ meetingId, items, editable }: { meetingId: string; 
           <AgendaCheckbox meetingId={meetingId} itemId={item.id} done={item.done} />
           <Link href={`/leiterrunde/${meetingId}/ablauf?punkt=${i + 1}`} className="group min-w-0 flex-1">
             <span className="flex items-center gap-1.5 font-semibold group-hover:underline group-has-data-[done=true]/agenda:text-muted group-has-data-[done=true]/agenda:line-through">
-              {item.actionId && <SeriesDot color={item.seriesColor} />}
+              {item.actionKind === "aktion" && <SeriesDot color={item.seriesColor} />}
               <span className="line-clamp-2">{agendaItemLabel(item)}</span>
             </span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
               <Badge tone={kindTone[item.kind]} className="px-1.5 py-0 text-[11px]">
-                {agendaKindLabels[item.kind]}
+                {agendaBadge(item)}
               </Badge>
               {agendaItemDate(item)}
             </span>
