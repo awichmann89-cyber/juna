@@ -26,7 +26,7 @@ async function EditForm({ params }: { params: PageProps<"/aktionen/[id]/bearbeit
         <form action={deleteAction} className="mt-8 border-t border-border pt-5">
           <input type="hidden" name="id" value={action.id} />
           <ConfirmSubmit
-            confirm={`„${action.title}“ inklusive Notizen endgültig löschen?`}
+            confirm={`„${action.title}“ inklusive Notizen endgültig löschen? Buchungen bleiben unter „Finanzen“ erhalten.`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-danger hover:underline"
           >
             <Trash2 className="size-4" aria-hidden /> Aktion löschen

@@ -13,6 +13,7 @@ import {
   Pencil,
   Plus,
   Users,
+  Wallet,
 } from "lucide-react";
 import { SeriesDot, StatusBadge } from "@/components/actions/action-bits";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
@@ -26,6 +27,7 @@ import { EmptyState } from "@/components/ui/feedback";
 import { formatActionDate, formatActionTime, todayIso } from "@/lib/action-format";
 import { getAction, seriesHistory, type ActionDetail } from "@/lib/actions-data";
 import { CopyPanelBox } from "@/components/planning/copy-panel";
+import { FinanceTab } from "@/components/finance/finance-tab";
 import { FilesTab } from "@/components/files/files-tab";
 import { actionFiles } from "@/lib/files-data";
 import { clientUploadAvailable, storageMode } from "@/lib/storage";
@@ -53,6 +55,7 @@ const tabs = [
   { key: "planung", label: "Planung", icon: ClipboardList },
   { key: "feedback", label: "Feedback", icon: MessageSquareHeart },
   { key: "dateien", label: "Dateien", icon: FolderOpen },
+  { key: "finanzen", label: "Finanzen", icon: Wallet },
   { key: "historie", label: "Historie", icon: History, mobileOnly: true },
 ] as const;
 type TabKey = (typeof tabs)[number]["key"];
@@ -127,7 +130,7 @@ async function ActionPage({
   if (!action || !counts) notFound();
   if (action.kind === "thema") {
     // Aufgaben und Kalender verlinken einheitlich auf /aktionen
-    redirect(`/sonstiges/${action.id}`);
+    redirect(`/sonstiges/${action.id}${sp.tab === "finanzen" ? "?tab=finanzen" : ""}`);
   }
   const requested = typeof sp.tab === "string" ? (tabAliases[sp.tab] ?? sp.tab) : undefined;
   const tab: TabKey = tabs.some((t) => t.key === requested) ? (requested as TabKey) : "zeitplan";
@@ -139,6 +142,7 @@ async function ActionPage({
     planung: counts.tasks_open,
     feedback: counts.feedback,
     dateien: counts.files,
+    finanzen: counts.finance,
   };
 
   let tabContent: React.ReactNode;
@@ -215,6 +219,8 @@ async function ActionPage({
         mode={mode === "blob" ? (clientUploadAvailable() ? "client" : "server") : mode === "local" ? "server" : "none"}
       />
     );
+  } else if (tab === "finanzen") {
+    tabContent = <FinanceTab user={user} actionId={action.id} />;
   } else if (tab === "historie") {
     tabContent = <SeriesHistory user={user} action={action} />;
   } else {

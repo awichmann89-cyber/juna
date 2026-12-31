@@ -429,6 +429,26 @@ export const inventoryItems = pgTable("inventory_items", {
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
 
+// --- Finanzen ---------------------------------------------------------------
+export const financeEntries = pgTable("finance_entries", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgId: uuid("org_id").notNull(),
+  actionId: uuid("action_id"),
+  kind: text("kind", { enum: ["einnahme", "ausgabe"] }).notNull(),
+  title: text("title").notNull(),
+  /** Immer positiv, in Cent */
+  amountCents: integer("amount_cents").notNull(),
+  date: date("date", { mode: "string" }).notNull(),
+  /** Wer die Ausgabe privat ausgelegt hat (null = Kasse) */
+  paidBy: text("paid_by"),
+  reimbursed: boolean("reimbursed").notNull().default(false),
+  note: text("note"),
+  createdBy: text("created_by").default(sql`app.current_user_id()`),
+  updatedBy: text("updated_by"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
 export const calendarFeeds = pgTable("calendar_feeds", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   orgId: uuid("org_id").notNull(),

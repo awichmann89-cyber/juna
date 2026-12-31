@@ -495,6 +495,42 @@ describe.skipIf(!url)("RLS / Mandantentrennung", () => {
     }
   });
 
+  it("Finanzen: nur die eigene Organisation; ändern und löschen nur Ersteller oder Admin", async () => {
+    const byAdmin = "aaaaaaaa-7777-0000-0000-000000000001";
+    const byMember = "aaaaaaaa-7777-0000-0000-000000000002";
+    const actionB = "bbbbbbbb-7777-0000-0000-0000000000a1";
+    await db.query(`insert into public.actions (id, org_id, title, status) values ($1, $2, 'Fremd', 'idee')`, [actionB, ids.orgB]);
+    await db.query(
+      `insert into public.finance_entries (id, org_id, kind, title, amount_cents, date, created_by) values
+        ($1, $3, 'einnahme', 'Zuschuss', 5000, '2027-01-01', $4), ($2, $3, 'ausgabe', 'Kreide', 300, '2027-01-02', $5)`,
+      [byAdmin, byMember, ids.orgA, ids.adminA, ids.memberA],
+    );
+    const insert = `insert into public.finance_entries (org_id, kind, title, amount_cents, date, action_id, paid_by, created_by) values ($1, 'ausgabe', 'Test', 100, '2027-01-03', $2, $3, $4)`;
+    const update = `update public.finance_entries set amount_cents = 1 where id = $1`;
+    const remove = `delete from public.finance_entries where id = $1`;
+    const affected = (user: string, q: string, id: string) => asUser(user, async (c) => (await c.query(q, [id])).rowCount);
+    try {
+      const visible = (user: string) => asUser(user, async (c) => (await c.query(`select id from public.finance_entries`)).rowCount);
+      expect([await visible(ids.memberA), await visible(ids.memberB), await visible(ids.deactivatedA)]).toEqual([2, 0, 0]);
+      for (const q of [update, remove]) {
+        expect(await affected(ids.memberB, q, byMember)).toBe(0);
+        expect(await affected(ids.memberA, q, byAdmin)).toBe(0);
+        expect(await affected(ids.memberA, q, byMember)).toBe(1);
+        expect(await affected(ids.adminA, q, byMember)).toBe(1);
+      }
+      expect(await asUser(ids.memberA, async (c) => (await c.query(insert, [ids.orgA, null, ids.adminA, ids.memberA])).rowCount)).toBe(1);
+      await asUser(ids.memberB, async (c) => expectDenied(c.query(insert, [ids.orgA, null, null, ids.memberB])));
+      // Nicht im Namen anderer buchen, keine fremden Aktionen oder Personen zuordnen
+      await asUser(ids.memberA, async (c) => expectDenied(c.query(insert, [ids.orgA, null, null, ids.adminA])));
+      await asUser(ids.memberA, async (c) => expect(c.query(insert, [ids.orgA, actionB, null, ids.memberA])).rejects.toThrow(/foreign key/i));
+      await asUser(ids.memberA, async (c) => expect(c.query(insert, [ids.orgA, null, ids.memberB, ids.memberA])).rejects.toThrow(/foreign key/i));
+      await asUser(ids.memberA, async (c) => expectDenied(c.query(`update public.finance_entries set created_by = $2 where id = $1`, [byMember, ids.adminA])));
+    } finally {
+      await db.query(`delete from public.finance_entries where org_id = $1`, [ids.orgA]);
+      await db.query(`delete from public.actions where id = $1`, [actionB]);
+    }
+  });
+
   it("Treffen, Agenda, Anwesenheit nur in der eigenen Organisation; Löschen nur Admins", async () => {
     const actA = "aaaaaaaa-4444-0000-0000-000000000001";
     const meetingId = "aaaaaaaa-4444-1111-0000-000000000001";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { BookOpen, CalendarDays, LayoutDashboard, ListChecks, Settings, ShieldCheck, Users, Menu, Package, SquareKanban, X } from "lucide-react";
+import { BookOpen, CalendarDays, LayoutDashboard, ListChecks, Settings, ShieldCheck, Users, Menu, Package, SquareKanban, Wallet, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavKey } from "./nav-items";
 
@@ -15,6 +15,7 @@ const icons: Record<NavKey, typeof CalendarDays> = {
   wiki: BookOpen,
   sonstiges: SquareKanban,
   inventar: Package,
+  finanzen: Wallet,
   einstellungen: Settings,
   admin: ShieldCheck,
 };

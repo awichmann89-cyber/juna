@@ -15,7 +15,7 @@ async function Detail({ params, searchParams }: PageProps<"/sonstiges/[id]">) {
   const { tab } = await searchParams;
   const topic = await getAction(user, id);
   if (topic?.kind !== "thema") notFound();
-  return <TopicPage user={user} topic={topic} tab={tab === "dateien" ? "dateien" : "planung"} counts={await planningCounts(user, topic.id)} />;
+  return <TopicPage user={user} topic={topic} tab={tab === "dateien" || tab === "finanzen" ? tab : "planung"} counts={await planningCounts(user, topic.id)} />;
 }
 
 export default function TopicDetailPage(props: PageProps<"/sonstiges/[id]">) {

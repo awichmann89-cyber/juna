@@ -25,7 +25,7 @@ async function EditTopic({ params }: { params: PageProps<"/sonstiges/[id]/bearbe
         <form action={deleteAction} className="mt-8 border-t border-border pt-5">
           <input type="hidden" name="id" value={topic.id} />
           <ConfirmSubmit
-            confirm={`„${topic.title}“ mit Beschreibung, Aufgaben und Dateien endgültig löschen?`}
+            confirm={`„${topic.title}“ mit Beschreibung, Aufgaben und Dateien endgültig löschen? Buchungen bleiben unter „Finanzen“ erhalten.`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-danger hover:underline"
           >
             <Trash2 className="size-4" aria-hidden /> Punkt löschen

@@ -62,15 +62,18 @@ Der vollständige Projektplan liegt im claude.ai-Projekt „juna“ (`projektpla
 - „Von früherer Durchführung übernehmen“ biegt Aufgaben-Blöcke auf die neu angelegten Aufgaben um (ohne übernommene Aufgaben werden es Checklisten-Punkte)
 - Alte Links `?tab=notizen` und `?tab=aufgaben` führen zur Planung
 
-## Sonstiges, Wiki und Inventar
+## Sonstiges, Wiki, Inventar und Finanzen
 
-Mobil steht „Sonstiges“ in der unteren Leiste; Wiki und Inventar liegen mit „Meine Aufgaben“ und den Einstellungen im Menü „Mehr“.
+Mobil steht „Sonstiges“ in der unteren Leiste; Wiki, Inventar und Finanzen liegen mit „Meine Aufgaben“ und den Einstellungen im Menü „Mehr“.
 
 - **Sonstiges** (`/sonstiges`): organisatorische Punkte ohne Termin auf einem Kanban-Board (Offen / In Arbeit / Zurückgestellt / Erledigt). Karten ziehen oder über das Pfeil-Menü verschieben (Touch, Tastatur); jeder Punkt hat Beschreibung, Aufgaben (feste Deadline), Verantwortliche und Dateien
   - Technisch eine Aktion mit `kind = 'thema'` (im Code „topic“; ohne Datum, Zeiten und Reihe), Spalte = `status`, Reihenfolge = `board_position`. Die Art steht beim Anlegen fest; Ideen, Kalender und Übersicht zeigen nur `kind = 'aktion'`. `/aktionen/<id>` leitet für solche Punkte weiter
   - Auf die Agenda einer Leiterrunde setzen: auf der Seite des Punkts oder beim Treffen („Punkt hinzufügen“ → Sonstiges). Der Agenda-Vorschlag enthält alles, was offen oder in Arbeit ist
 - **Wiki** (`/wiki`): Seiten mit optionaler Kategorie, Suche in Titel, Kategorie und Text, derselbe Editor wie bei Aktionen (inkl. Echtzeit). Alle Mitglieder schreiben, löschen dürfen nur Admins
 - **Inventar** (`/inventar`): Gegenstände mit Anzahl, Kategorie, Lagerort, Zustand, „Ausgeliehen an“ und Notiz; Suche und Filter. Alle Mitglieder pflegen, löschen dürfen nur Admins
+- **Finanzen** (`/finanzen`): Einnahmen und Ausgaben, je Jahr ausgewertet nach Aktion oder als Buchungsliste; dazu offene Auslagen zum Erstatten. Aktionen und Punkte unter „Sonstiges“ haben einen Tab „Finanzen“
+  - Alle Mitglieder sehen und erfassen Buchungen, ändern und löschen dürfen nur Admins und wer sie erfasst hat (RLS)
+  - Beträge stehen als positive Cent-Werte in `amount_cents`, das Vorzeichen ergibt sich aus `kind`. Wird eine Aktion gelöscht, bleiben ihre Buchungen als „Allgemein“ erhalten
 
 ## Einrichtung
 
@@ -169,6 +172,7 @@ E2E_BASE_URL=http://localhost:3000 E2E_MAIL_LOG=/tmp/juna.log node tests/e2e/pha
 DATABASE_URL=... E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase4.mjs   # Server mit JUNA_LOCAL_STORAGE_DIR starten
 E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase5.mjs
 E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase6.mjs
+E2E_BASE_URL=http://localhost:3000 node tests/e2e/phase7.mjs
 ```
 
 ## Sicherheitsprinzipien

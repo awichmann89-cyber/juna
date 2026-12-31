@@ -1,6 +1,7 @@
-import { ClipboardList, FolderOpen, Pencil, UserRoundCheck, Users } from "lucide-react";
+import { ClipboardList, FolderOpen, Pencil, UserRoundCheck, Users, Wallet } from "lucide-react";
 import { StatusBadge } from "@/components/actions/action-bits";
 import { NotesEditorLoader } from "@/components/actions/notes-editor-loader";
+import { FinanceTab } from "@/components/finance/finance-tab";
 import { FilesTab } from "@/components/files/files-tab";
 import { PlannersForm } from "@/components/planning/participation-controls";
 import { BackLink } from "@/components/ui/back-link";
@@ -24,7 +25,9 @@ const savedFmt = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeSty
 const tabs = [
   { key: "planung", label: "Beschreibung & Aufgaben", icon: ClipboardList },
   { key: "dateien", label: "Dateien", icon: FolderOpen },
+  { key: "finanzen", label: "Finanzen", icon: Wallet },
 ] as const;
+export type TopicTab = (typeof tabs)[number]["key"];
 
 /** Detailseite eines Punkts unter „Sonstiges“: wie eine Aktion, aber ohne Termin, Zeitplan, Teilnahme und Feedback */
 export async function TopicPage({
@@ -35,13 +38,13 @@ export async function TopicPage({
 }: {
   user: OrgUser;
   topic: ActionDetail;
-  tab: "planung" | "dateien";
-  counts: { tasks_open: number; files: number };
+  tab: TopicTab;
+  counts: { tasks_open: number; files: number; finance: number };
 }) {
   const [members, planning, meetings] = await Promise.all([orgMembers(user), getPlanning(user, topic.id), topicMeetings(user, topic.id)]);
   const people = members.filter((m) => m.status !== "deactivated").map((m) => ({ id: m.id, name: m.name }));
   const label = (m: (typeof meetings)[number]) => ({ id: m.id, label: `${m.title} · ${formatActionDate({ date: m.date }, "short")}` });
-  const badge = { planung: counts.tasks_open, dateien: counts.files };
+  const badge = { planung: counts.tasks_open, dateien: counts.files, finanzen: counts.finance };
 
   let content: React.ReactNode;
   if (tab === "dateien") {
@@ -54,6 +57,8 @@ export async function TopicPage({
         mode={mode === "blob" ? (clientUploadAvailable() ? "client" : "server") : mode === "local" ? "server" : "none"}
       />
     );
+  } else if (tab === "finanzen") {
+    content = <FinanceTab user={user} actionId={topic.id} />;
   } else {
     const live = liveblocksEnabled();
     content = (
