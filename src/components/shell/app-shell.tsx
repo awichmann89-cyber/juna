@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { Avatar } from "@/components/ui/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 import { logout } from "@/app/(auth)/actions";
 import { orgNav, platformNav } from "./nav-items";
 import { BottomNav, SidebarNav } from "./nav-links";
@@ -52,7 +53,10 @@ async function Sidebar() {
 
 async function MobileOrgName() {
   const user = await getCurrentUser();
-  return <span className="truncate text-sm font-semibold text-muted">{user?.org?.name ?? (user?.isSuperadmin ? "Plattform" : "")}</span>;
+  const name = user?.org?.name ?? (user?.isSuperadmin ? "Plattform" : "");
+  // Lange Namen umbrechen und stufenweise verkleinern, damit sie in die feste Kopfzeile passen
+  const size = name.length > 60 ? "text-[11px] leading-[14px]" : name.length > 26 ? "text-xs leading-4" : "text-sm leading-5";
+  return <span className={cn("line-clamp-3 font-semibold text-balance wrap-anywhere text-muted", size)}>{name}</span>;
 }
 
 async function MobileNav() {
@@ -87,10 +91,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0 flex-1">
         <header className="pt-safe sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur md:hidden">
           <div className="flex h-14 items-center gap-3 px-4">
-            <Link href="/uebersicht" aria-label="juna – Übersicht">
+            <Link href="/uebersicht" aria-label="juna – Übersicht" className="shrink-0">
               <Logo size={30} />
             </Link>
-            <span className="ml-auto max-w-[55%]">
+            <span className="min-w-0 flex-1 text-right">
               <Suspense fallback={null}>
                 <MobileOrgName />
               </Suspense>
